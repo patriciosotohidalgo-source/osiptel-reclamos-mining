@@ -113,7 +113,7 @@ card(s, 0.4, 0.3, 0.62, 0.62, "logo frame", C.background1);
 s.addImage({ path: LOGO, x: 0.46, y: 0.35, w: 0.5, h: 0.51, altText: "Logo UPC" });
 txt(s, "Universidad Peruana de Ciencias Aplicadas · 1FIS0299 – Data Mining & Big Data",
   { x: 1.2, y: 0.45, w: 8, h: 0.3, fontSize: 11, color: C.background1 });
-s.addText("Descubrimiento de patrones en reclamos de usuarios de OSIPTEL mediante reglas de asociación",
+s.addText("Reglas de asociación para fortalecer la supervisión y fiscalización regulatoria de OSIPTEL",
   { placeholder: "title" });
 txt(s, "Trabajo final · Planteamiento del proyecto de la solución tecnológica",
   { x: 0.5, y: 2.55, w: 9, h: 0.4, fontSize: 16, italic: true, color: C.accent2, align: "center" });
@@ -125,7 +125,7 @@ txt(s, [
 ], { x: 0.5, y: 3.75, w: 5, h: 1.2, fontSize: 12, bold: true, color: C.background1, valign: "top" });
 txt(s, [
   { text: "Profesor: Roberto Elías Montero Flores", options: { breakLine: true } },
-  { text: "Lima, 11 de diciembre de 2026" },
+  { text: "Lima, 12 de diciembre de 2026" },
 ], { x: 5.5, y: 3.75, w: 4, h: 0.6, fontSize: 12, bold: true, color: C.background1, align: "right", valign: "top" });
 s.addNotes("Saludar y presentar al equipo. En el parcial definimos el problema; hoy mostramos la solución construida: "
   + "la estrategia de datos, la aplicación de CRISP-DM y el dashboard, con los resultados medidos contra los objetivos.");
@@ -137,12 +137,12 @@ stat(s, 0.6, 2.4, 3.2, "811 163", "filas agregadas en el dataset 10.2 de Punku")
 stat(s, 0.6, 3.6, 3.2, "35,6 %", "se resuelven a favor del usuario (fundados)", C.accent2);
 card(s, 4.3, 1.2, 5.1, 3.6, "problem card");
 txt(s, "Problema", { x: 4.6, y: 1.4, w: 4.5, h: 0.35, fontSize: 16, bold: true, color: C.text2 });
-txt(s, "El análisis actual es manual y descriptivo: cuenta reclamos, pero no revela qué combinaciones de operadora, "
-  + "lugar, servicio, canal y materia terminan en una resolución a favor del usuario.",
+txt(s, "La supervisión depende de reportes descriptivos agregados: no permiten detectar a tiempo los focos "
+  + "recurrentes de conflictividad ni priorizar la fiscalización con evidencia.",
   { x: 4.6, y: 1.8, w: 4.5, h: 1.2, fontSize: 14, color: C.text1, valign: "top" });
 txt(s, "Solución propuesta", { x: 4.6, y: 3.05, w: 4.5, h: 0.35, fontSize: 16, bold: true, color: C.accent2 });
-txt(s, "Descubrir esas combinaciones con reglas de asociación (FP-Growth) y llevarlas a un dashboard que ayude a "
-  + "priorizar la supervisión.", { x: 4.6, y: 3.45, w: 4.5, h: 1.1, fontSize: 14, color: C.text1, valign: "top" });
+txt(s, "Descubrir con reglas de asociación (FP-Growth) qué combinaciones llevan a resoluciones fundadas y "
+  + "llevarlas a un tablero para priorizar acciones preventivas.", { x: 4.6, y: 3.45, w: 4.5, h: 1.1, fontSize: 14, color: C.text1, valign: "top" });
 s.addNotes("Recordatorio rápido del parcial. OSIPTEL publica en Punku los reclamos resueltos: más de 20 millones. "
   + "Hoy se analizan con tablas dinámicas y frecuencias. Eso dice cuántos reclamos hay, pero no qué combinación de "
   + "factores hace que el usuario tenga la razón. Ese es el vacío que atacamos.");
@@ -150,10 +150,10 @@ s.addNotes("Recordatorio rápido del parcial. OSIPTEL publica en Punku los recla
 // ------------------------------------------------------------------ 3. objectives
 s = content("Cuatro objetivos, cuatro metas medibles", "Introducción");
 const oes = [
-  ["OE1", "Preparar y estandarizar los datos", "≥ 95 % de registros válidos y 0 variantes duplicadas"],
-  ["OE2", "Construir la base transaccional", "100 % de reclamos conciliados"],
-  ["OE3", "Aplicar FP-Growth y Apriori", "≥ 10 reglas, ≥ 70 % estables y mismo resultado en ambos"],
-  ["OE4", "Visualizar para supervisar", "≥ 4 vistas validadas por evaluadores"],
+  ["OE1", "Depurar los datos con un flujo automatizado", "≥ 95 % de registros válidos y 0 variantes duplicadas"],
+  ["OE2", "Arquitectura escalable y ponderada", "100 % de reclamos conciliados"],
+  ["OE3", "Detectar focos de conflictividad", "≥ 10 reglas accionables, ≥ 70 % estables, FP-Growth = Apriori"],
+  ["OE4", "Tablero para priorizar acciones", "≥ 4 vistas con ≥ 4/5 en utilidad y claridad"],
 ];
 oes.forEach(([code, name, goal], i) => {
   const x = 0.5 + i * 2.3;
@@ -404,10 +404,10 @@ s.addNotes("Las dos operadoras más grandes muestran comportamientos opuestos: e
 s = content("Cumplimiento de objetivos", "2.3 Propuesta de valor visual");
 const ok = { text: "Cumple", options: { bold: true, color: HEX.accent6 } };
 simpleTable(s, ["Objetivo", "Meta", "Resultado", "Estado"], [
-  ["OE1 · Datos", "≥ 95 % válidos, 0 duplicados", "100 % y 0", ok],
-  ["OE2 · Transacciones", "100 % conciliado", "100 % (20 660 031)", ok],
-  ["OE3 · Modelo", "≥ 10 reglas, ≥ 70 % estables, FP-Growth = Apriori", "131 reglas, 91,6 %, coincidencia total", ok],
-  ["OE4 · Visualización", "≥ 4 vistas validadas", "13 vistas en 3 páginas",
+  ["OE1 · Depuración", "≥ 95 % válidos, 0 duplicados", "100 % y 0", ok],
+  ["OE2 · Arquitectura", "100 % conciliado", "100 % (20 660 031)", ok],
+  ["OE3 · Focos", "≥ 10 reglas accionables, ≥ 70 % estables, FP-Growth = Apriori", "131 reglas (51 Fundado), 91,6 %, coincidencia total", ok],
+  ["OE4 · Tablero", "≥ 4 vistas con ≥ 4/5 en utilidad y claridad", "13 vistas en 3 páginas",
     { text: "En validación", options: { bold: true, color: HEX.accent2 } }],
 ], { x: 0.5, y: 1.2, w: 9.0, colW: [1.9, 3.0, 2.7, 1.4], rowH: 0.6, fontSize: 13 });
 txt(s, "OE4 se valida hoy con la lista de verificación: ¿cada vista es útil y clara (≥ 4/5)?",
@@ -421,10 +421,10 @@ s = pres.addSlide({ masterName: "TITLE_DARK", sectionTitle: "Cierre" });
 txt(s, "Conclusiones y recomendaciones", { x: 0.5, y: 0.35, w: 9, h: 0.6, fontSize: 28, bold: true, color: C.background1, align: "center" });
 txt(s, "Conclusiones", { x: 0.6, y: 1.15, w: 4.2, h: 0.4, fontSize: 16, bold: true, color: C.accent2 });
 txt(s, [
-  { text: "Solución completa en Databricks con costo US$\u00A00", options: { bullet: true, breakLine: true } },
+  { text: "Fortalece la supervisión con evidencia, con costo US$\u00A00", options: { bullet: true, breakLine: true } },
   { text: "FP-Growth ponderado: mismo resultado que minar 20,6\u00A0M de reclamos", options: { bullet: true, breakLine: true } },
   { text: "Modelo 2023-2026: 131 reglas, 91,6 % estables", options: { bullet: true, breakLine: true } },
-  { text: "Calidad e idoneidad del servicio: foco de reclamos fundados", options: { bullet: true } },
+  { text: "Calidad e idoneidad del servicio: foco recurrente de conflictividad", options: { bullet: true } },
 ], { x: 0.6, y: 1.6, w: 4.2, h: 2.6, fontSize: 14, color: C.background1, valign: "top", paraSpaceAfter: 8 });
 txt(s, "Recomendaciones", { x: 5.2, y: 1.15, w: 4.2, h: 0.4, fontSize: 16, bold: true, color: C.accent2 });
 txt(s, [

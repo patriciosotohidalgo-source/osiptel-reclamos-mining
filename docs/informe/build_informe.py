@@ -142,7 +142,8 @@ def placeholder(text):
 def chapter_2():
     c = []
     c.append(heading(1, "2. Planteamiento del proyecto de la solución tecnológica", page_break=True))
-    c.append(para("En este capítulo se describe la solución implementada para atender la problemática del capítulo 1: "
+    c.append(para("En este capítulo se describe la solución implementada para fortalecer la supervisión, la fiscalización y la "
+                  "toma de decisiones regulatorias de OSIPTEL, en respuesta a la problemática del capítulo 1: "
                   "la estrategia de datos (2.1), la aplicación de la metodología CRISP-DM al dataset 10.2 (2.2) y la "
                   "propuesta de valor visual (2.3). La solución se implementó en Databricks Free Edition y su código "
                   "se encuentra versionado en un repositorio de GitHub."))
@@ -212,12 +213,15 @@ def chapter_2():
                   "uno o más notebooks, como se detalla a continuación."))
 
     c.append(heading(3, "2.2.1. Comprensión del negocio"))
-    c.append(para("Esta fase se desarrolló en el capítulo 1. El objetivo de negocio es fortalecer la supervisión de "
-                  "OSIPTEL con evidencia sobre las combinaciones de atributos que concentran los reclamos resueltos a "
-                  "favor del usuario. El objetivo de minería es obtener reglas de asociación de clase, con el sentido "
-                  "de la resolución como consecuente, que cumplan soporte ≥ 0,5 %, confianza ≥ 60 % y lift > 1,2. "
-                  "Las variables del antecedente son empresa operadora, departamento, servicio involucrado, medio de "
-                  "presentación y materia reclamable; el conteo de reclamos resueltos actúa como peso."))
+    c.append(para("Esta fase se desarrolló en el capítulo 1. El problema de negocio es la limitada capacidad de "
+                  "OSIPTEL para fortalecer la supervisión, la fiscalización y la toma de decisiones regulatorias, por "
+                  "la dependencia de reportes descriptivos agregados. El objetivo de negocio es detectar oportunamente "
+                  "los focos recurrentes de conflictividad y priorizar las acciones de fiscalización, con evidencia que "
+                  "las áreas usuarias califiquen con al menos 4/5 en utilidad. El objetivo de minería, medio técnico "
+                  "para alcanzarlo, es descubrir reglas de asociación de clase, con el sentido de la resolución como "
+                  "consecuente, que cumplan soporte ≥ 0,5 %, confianza ≥ 60 %, lift > 1,2 y estabilidad temporal "
+                  "≥ 70 %. Las variables del antecedente son empresa operadora, departamento, servicio involucrado, "
+                  "medio de presentación y materia reclamable; el conteo de reclamos resueltos actúa como peso."))
 
     c.append(heading(3, "2.2.2. Comprensión de los datos"))
     c.append(para("El dataset 10.2 contiene 811 163 filas agregadas que suman 20 660 031 reclamos resueltos entre "
@@ -308,7 +312,10 @@ def chapter_2():
                   "especialmente en INTEGRATEL cuando el reclamo se presenta por página web. Por ejemplo, la segunda "
                   "regla indica que el 97,3 % de los reclamos con esas características se resolvió a favor del "
                   "usuario, una probabilidad 3,08 veces mayor que el promedio, y abarca cerca de 45 000 reclamos. "
-                  "Como limitación, varias reglas son variantes cercanas con y sin Lima y Callao, por el peso de esa región."))
+                  "Estas combinaciones son los focos recurrentes de conflictividad que persigue OE3: en el período 2023-2026, "
+                  "51 reglas tienen como consecuente Fundado y cada una es una hipótesis de fiscalización respaldada por "
+                  "datos. Como limitación, varias reglas son variantes cercanas con y sin Lima y Callao, por el peso de "
+                  "esa región."))
 
     c.append(heading(3, "2.2.6. Implementación"))
     c.append(para("La solución se implementó como un pipeline de cinco notebooks que se ejecutan en orden sobre "
@@ -324,7 +331,8 @@ def chapter_2():
     c.append(para("La Figura 12 presenta el proceso To-Be. A diferencia del proceso As-Is (Figura 8), la preparación "
                   "de los datos ya no depende de la depuración manual del analista: un pipeline automatizado ingiere, "
                   "limpia, modela y publica los resultados en cada actualización. El supervisor parte de patrones "
-                  "multivariables validados en lugar de reportes descriptivos."))
+                  "multivariables validados en lugar de reportes descriptivos agregados, lo que le permite detectar a "
+                  "tiempo los focos recurrentes de conflictividad y priorizar acciones preventivas."))
     c.append(caption("Figura", "Flujograma To-Be del proceso de análisis de reclamos resueltos para soporte a la supervisión regulatoria"))
     c.append(image(FIGURES / "fig_to_be.png"))
     c.append(note("Elaboración propia. DFI: Dirección de Fiscalización e Instrucción; DAPU: Dirección de Atención y "
@@ -342,12 +350,18 @@ def chapter_2():
     c.append(caption("Tabla", "Comparación entre el proceso As-Is y el proceso To-Be"))
     c.append(table(
         ["Aspecto", "As-Is", "To-Be"],
-        [["Preparación de datos", "Manual, con hojas de cálculo", "Automatizada y reproducible (Bronze, Silver y Gold)"],
-         ["Calidad de datos", "Valores centinela, variantes y categorías compuestas",
+        [["Preparación de datos", "Manual, con hojas de cálculo", "Flujo automatizado y reproducible (Bronze, Silver y Gold)"],
+         ["Calidad de datos", "Presencia de valores centinela, variantes de escritura y categorías compuestas",
           "100 % de registros válidos y 0 variantes duplicadas"],
-         ["Tipo de análisis", "Estadística descriptiva", "Reglas de asociación con soporte, confianza y lift"],
-         ["Patrones multivariables", "Identificación no sistemática", "131 reglas, 120 de ellas estables (2023-2026)"],
-         ["Priorización regulatoria", "Criterios descriptivos e históricos",
+         ["Tipo de análisis predominante", "Estadística descriptiva y análisis de frecuencias",
+          "Reglas de asociación con soporte, confianza y lift"],
+         ["Detección de focos de conflictividad", "Reactiva y dependiente de revisiones manuales",
+          "Sistemática: 131 reglas, 120 estables y 51 con consecuente Fundado (2023-2026)"],
+         ["Aprovechamiento del conocimiento histórico", "Limitado; sin identificación sistemática",
+          "Patrones validados por su estabilidad entre 2023 y 2025"],
+         ["Soporte a la supervisión y fiscalización", "Basado principalmente en indicadores descriptivos",
+          "Tablero con KPI, reglas y mapas de priorización"],
+         ["Priorización de acciones regulatorias", "Criterios descriptivos y análisis histórico, sin soporte de reglas de asociación",
           "Cruces empresa × departamento y reglas estables"],
          ["Actualización", "Se repite la depuración en cada publicación", "Reejecución del pipeline"]],
         [2300, 2900, 3294]))
@@ -377,13 +391,17 @@ def chapter_2():
     c.append(caption("Tabla", "Cumplimiento de los objetivos específicos"))
     c.append(table(
         ["Objetivo", "Meta", "Resultado", "Estado"],
-        [["OE1", "≥ 95 % de registros válidos y 0 variantes duplicadas", "100 % y 0", "Cumple"],
-         ["OE2", "100 % de reclamos conciliados", "100 % (20 660 031 reclamos)", "Cumple"],
-         ["OE3", "≥ 10 reglas, ≥ 70 % estables y mismo conjunto en FP-Growth y Apriori",
-          "131 reglas, 91,6 % estables y 100 % de coincidencia (2023-2026)", "Cumple"],
-         ["OE4", "≥ 4 vistas validadas", "13 vistas implementadas en 3 páginas",
-          "Pendiente de validación"]],
-        [1000, 3100, 2900, 1494]))
+        [["OE1. Depurar y estandarizar el dataset 10.2 mediante un flujo automatizado",
+          "≥ 95 % de registros válidos y 0 variantes duplicadas", "100 % y 0", "Cumple"],
+         ["OE2. Implementar una arquitectura escalable y una estructura transaccional ponderada",
+          "100 % de reclamos conciliados", "100 % (20 660 031 reclamos)", "Cumple"],
+         ["OE3. Detectar focos de conflictividad con FP-Growth y Apriori",
+          "≥ 10 reglas accionables, ≥ 70 % estables y mismo conjunto en ambos algoritmos",
+          "131 reglas (51 con consecuente Fundado), 91,6 % estables y 100 % de coincidencia (2023-2026)", "Cumple"],
+         ["OE4. Desarrollar un tablero analítico e interactivo",
+          "≥ 4 vistas validadas con ≥ 4/5 en utilidad para la priorización regulatoria y claridad ejecutiva",
+          "13 vistas implementadas en 3 páginas", "Pendiente de validación"]],
+        [2500, 2500, 2300, 1194]))
     c.append(note("Elaboración propia. La validación de OE4 se realiza con la lista de verificación definida en la Tabla 5."))
 
     c.append(heading(3, "2.3.3. Propuesta visual de la solución"))
@@ -419,21 +437,22 @@ def chapter_2():
     c.append(para("La Tabla 15 relaciona cada vista con la parte de la problemática que atiende."))
     c.append(caption("Tabla", "Vistas del dashboard y problemática que atienden"))
     c.append(table(
-        ["Vista", "Qué muestra", "Problemática que atiende"],
+        ["Vista", "Qué muestra", "Problema específico que atiende"],
         [["KPI y tendencia mensual", "Volumen, tasa de fundados y solidez del modelo",
-          "Falta de una visión consolidada del comportamiento de los reclamos"],
+          "PE4: visión consolidada para la toma de decisiones regulatorias"],
          ["Tasa de fundados por empresa", "Comparación entre operadoras",
-          "Priorización basada solo en volúmenes, que favorece a las empresas más grandes"],
+          "PE3: indicadores agregados que no muestran dónde se concentran las resoluciones fundadas"],
          ["Dispersión y tabla de reglas", "Patrones multivariables con soporte, confianza y lift",
-          "Falta de detección sistemática de relaciones entre variables"],
+          "PE3: detección sistemática de combinaciones asociadas a resoluciones fundadas"],
          ["Grafo de asociaciones", "Atributos que conducen a cada sentido de resolución",
-          "Dificultad para interpretar las relaciones sin conocimientos técnicos"],
+          "PE4: traducción de las asociaciones en criterios comprensibles"],
          ["Mapa de calor empresa × departamento", "Tasa de fundados en cada cruce",
-          "Priorización geográfica de la supervisión"],
+          "PE4: criterios objetivos para priorizar acciones preventivas"],
          ["Mapa de calor de estabilidad", "Lift de las reglas año a año",
-          "Riesgo de decidir sobre patrones coyunturales"]],
-        [2500, 2800, 3194]))
-    c.append(note("Elaboración propia."))
+          "PE3: distinción entre focos recurrentes y eventos coyunturales"]],
+        [2500, 2700, 3294]))
+    c.append(note("Elaboración propia. PE1 y PE2 se atienden con el flujo automatizado de preparación y la arquitectura "
+                  "escalable descritos en 2.1 y 2.2.3."))
     c.append(para("El análisis de la información evidencia tres hallazgos. Primero, la calidad e idoneidad en la "
                   "prestación del servicio es la materia con mayor probabilidad de resolución fundada: las reglas más "
                   "fuertes la incluyen, con confianzas de 97 % a 99 % y un lift cercano a 3. Segundo, hay una gran "
@@ -448,19 +467,20 @@ def chapter_2():
 def chapters_3_4():
     c = [heading(1, "3. Conclusiones", page_break=True)]
     for t in [
-        "Se implementó en Databricks Free Edition, sin costo, una solución de Big Data y Data Mining que transforma "
-        "el dataset 10.2 de OSIPTEL en reglas de asociación y visualizaciones para la supervisión regulatoria, con lo "
-        "que se cumple el objetivo general del proyecto.",
-        "La arquitectura Medallion permitió resolver de forma trazable los problemas de calidad del dataset: se "
-        "alcanzó un 100 % de registros válidos, sin variantes duplicadas, y una conciliación del 100 % de los "
-        "20 660 031 reclamos en todas las capas.",
+        "En respuesta al problema general, la solución de Big Data y Data Mining basada en reglas de asociación, "
+        "implementada sin costo en Databricks Free Edition, fortalece la supervisión, la fiscalización y la toma de "
+        "decisiones regulatorias: convierte los 20,66 millones de reclamos del dataset 10.2 en reglas estables y en "
+        "un tablero que indica con qué operadora, dónde y en qué tipo de reclamo priorizar las acciones preventivas.",
+        "El flujo automatizado sobre una arquitectura Medallion resolvió de forma trazable los problemas de calidad "
+        "del dataset (OE1 y OE2): se alcanzó un 100 % de registros válidos, sin variantes duplicadas, y una "
+        "conciliación del 100 % de los 20 660 031 reclamos en todas las capas.",
         "El FP-Growth ponderado resultó adecuado para datos agregados por conteo: produce los mismos resultados que "
         "minar cada reclamo, pero sobre decenas de miles de transacciones en lugar de 20,6 millones. Su coincidencia "
         "total con Apriori validó la implementación.",
         "El modelo 2023-2026 cumple las metas de OE3, con 131 reglas no redundantes, el 91,6 % de ellas estables. "
         "El histórico completo solo alcanza un 60 % de estabilidad, lo que evidencia un cambio en el perfil de los "
         "reclamos a partir de 2023.",
-        "Los patrones descubiertos señalan focos concretos para la supervisión: los reclamos por calidad e idoneidad "
+        "Los patrones descubiertos señalan focos recurrentes de conflictividad: los reclamos por calidad e idoneidad "
         "del servicio, en particular los de INTEGRATEL presentados por página web y los de televisión de paga en "
         "Cajamarca, se resuelven a favor del usuario en más del 96 % de los casos, con un lift cercano a 3.",
         "El dashboard traduce los resultados al lenguaje del negocio mediante la tasa de fundados, un indicador que, "
@@ -528,10 +548,11 @@ def main():
         xml = doc_path.read_text(encoding="utf8")
 
         # cover
-        for old, new in [("INFORME DEL TRABAJO PARCIAL", "INFORME DEL TRABAJO FINAL"),
-                         ("Lima, 20 de noviembre de 2026", "Lima, 11 de diciembre de 2026")]:
-            assert xml.count(old) == 1, old
-            xml = xml.replace(old, new)
+        assert xml.count("INFORME DEL TRABAJO PARCIAL") == 1
+        xml = xml.replace("INFORME DEL TRABAJO PARCIAL", "INFORME DEL TRABAJO FINAL")
+        # chapter 1 quoted 811 167 rows; the reconciled Bronze load of the same file has 811 163
+        assert xml.count("811 167") == 2
+        xml = xml.replace("811 167", "811 163")
 
         # chapters 2-4 go right before the references heading (last occurrence: the first is in the TOC)
         ref_title = xml.rindex("Referencias Bibliográficas")

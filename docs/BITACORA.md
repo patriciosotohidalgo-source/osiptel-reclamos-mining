@@ -415,13 +415,23 @@ En lenguaje de negocio:
 
 **Archivo:** `docs/informe/Informe Final Grupo 4.docx` · **Generador:** `docs/informe/build_informe.py`
 
-- Se parte del informe parcial (`TP1/Informe Parcial Grupo 4.docx`) y se agregan los capítulos 2 a 4 antes de las referencias, reutilizando sus estilos APA 7: párrafo APA7, títulos, leyendas con numeración automática, notas y tabla APA7.
+- Se parte del informe parcial **corregido con las observaciones del profesor** (`Informe_Parcial_Grupo_4_corregido.docx`) y se agregan los capítulos 2 a 4 antes de las referencias, reutilizando sus estilos APA 7: párrafo APA7, títulos, leyendas con numeración automática, notas y tabla APA7.
 - **Capítulo 2:** 2.1 estrategia de datos (Tablas 7 y 8, Figura 11 de arquitectura); 2.2 las seis fases de CRISP-DM (Tablas 9 a 11); 2.3 proceso To-Be (Figura 12, Tabla 12), KPI (Tablas 13 y 14) y dashboards (Figuras 13 a 15, Tabla 15).
 - **Capítulos 3 y 4:** seis conclusiones y seis recomendaciones.
 - **Referencias nuevas:** Borgelt (2012) y Databricks (2026a, 2026b, 2026c).
 - La portada pasa a "Trabajo final" con fecha 11 de diciembre de 2026. Word actualiza el índice y las listas de tablas y figuras al abrir el archivo.
 - **Pendiente manual:** pegar las capturas de las tres páginas del dashboard en las Figuras 13 a 15, marcadas en amarillo.
 - **Diferencias con el parcial, explicadas en el texto:** se usa AI/BI en lugar de Power BI, y los sentidos compuestos (0,33 %) se descomponen en lugar de excluirse.
+
+**Ajustes tras la corrección del parcial (2026-12-12).** El profesor reorientó el capítulo 1 al valor regulatorio: "fortalecer la supervisión, fiscalización y toma de decisiones regulatorias", "focos recurrentes de conflictividad" y "acciones preventivas". También cambiaron el título, el problema general, PE1 a PE4, OE1 a OE4 y la Tabla 4. El capítulo 2 se alineó con esos cambios:
+
+- **2.2.1:** separa problema de negocio, objetivo de negocio (criterio ≥ 4/5) y objetivo de minería (incluye estabilidad ≥ 70 %).
+- **Tabla 12:** la columna As-Is replica las filas de la nueva Tabla 4.
+- **Tabla 14:** usa los nuevos enunciados de OE1 a OE4 y sus metas; en OE3, 51 reglas con consecuente Fundado.
+- **Tabla 15:** cada vista se mapea a PE3 o PE4; PE1 y PE2 los atiende el pipeline.
+- **Conclusión 1:** responde de forma explícita el problema general.
+- **Conteo de filas:** el capítulo 1 citaba 811 167 filas y se corrigió a 811 163, la carga Bronze conciliada.
+- **Presentación:** se actualizaron el título, el problema y los objetivos.
 
 **Diagramas:** `docs/figures/make_figures.py` genera `fig_arquitectura.png` y `fig_to_be.png` (matplotlib).
 
@@ -448,3 +458,4 @@ En lenguaje de negocio:
 | 2026-12-11 | Tablas de dashboard (`05_gold_dashboard`) y AI/BI Dashboard publicado |
 | 2026-12-11 | Dashboard revisado visualmente: orden de barras por valor y grafo limitado a 10 ítems |
 | 2026-12-11 | Informe final (capítulos 2 a 4) y presentación final |
+| 2026-12-12 | Informe y presentación alineados con el parcial corregido por el profesor |
