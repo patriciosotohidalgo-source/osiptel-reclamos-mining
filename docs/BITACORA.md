@@ -140,21 +140,95 @@ Las 15 empresas unificadas son todas variantes de mayúsculas y minúsculas de l
 
 ## 4. Capa Gold: base transaccional y modelado
 
-*Pendiente.*
+### 4.1 Base transaccional ponderada (OE2)
 
-### Decisión abierta: ponderación por conteo
+**Notebook:** `notebooks/03_gold_transacciones.py`
+**Salidas:** `gold_transacciones`, `gold_items`
 
-Cada fila de Silver resume N reclamos; el soporte de las reglas debe medirse en reclamos, no en filas. Alternativas evaluadas:
+Cada fila de Silver se convierte en una transacción: el conjunto de ítems `atributo=valor` que describe a un grupo de reclamos, con un **peso** igual al número de reclamos que representa.
 
-1. Expandir cada fila según su conteo (20,6 M de transacciones) y ejecutar FP-Growth. Fiel al planteamiento del parcial, pero costoso para la Free Edition.
-2. Ejecutar FP-Growth sobre las filas agregadas y recalcular soporte, confianza y lift ponderados por el conteo. Exacto y liviano, porque cada transacción tiene a lo sumo un ítem por atributo; requiere un umbral de soporte bajo en la primera pasada para no perder patrones con pocas filas y muchos reclamos.
+| Atributo | Ítem | Regla |
+|---|---|---|
+| Empresa operadora | `empresa=…` | 1 por transacción |
+| Departamento | `departamento=…` | 1 por transacción |
+| Servicio involucrado | `servicio=…` | 1 por transacción |
+| Medio de presentación | `medio=…` | 0 o 1; se omite cuando no fue reportado (2016–2022) |
+| Materia reclamable | `materia=…` | 1 o más (valores compuestos) |
+| Sentido de la resolución | `sentido=…` | 1 o más (valores compuestos) |
 
----
+Las transacciones idénticas del mismo año se agregan sumando su peso.
+
+| Métrica | Valor |
+|---|---|
+| Transacciones (año × conjunto de ítems) | 148 707 |
+| Ítems distintos | 225 |
+| Ítems por transacción | 5,71 en promedio; máximo 11 |
+| Transacciones mal formadas | 0 |
+| **OE2 · % de reclamos conciliados** (meta 100 %) | **100 %** (20 660 031) |
+
+### 4.2 Decisión: FP-Growth ponderado sin expandir los reclamos
+
+Cada transacción representa N reclamos, y el soporte debe medirse en reclamos. Se descartó expandir las filas a 20,6 M de transacciones individuales. En su lugar se usó **FP-Growth ponderado**: el árbol FP almacena un conteo por nodo, por lo que cada transacción distinta se inserta con su peso. El resultado es matemáticamente idéntico a minar los 20,6 M de reclamos, pero sobre unas 29 k a 43 k transacciones distintas por período.
+
+- **Implementación:** `pyfim` (Christian Borgelt), implementación de referencia de FP-Growth y Apriori, que acepta multiplicidades por transacción.
+- **Validación de exactitud:** el soporte ponderado de cada itemset frecuente se recalculó por conteo directo sobre la matriz binaria transacción × ítem. Diferencias: **0**.
+- **Spark** se usa en las capas de preparación (Bronze, Silver, Gold transaccional). El minado corre en el driver porque, tras la agregación, el volumen ya no requiere distribución: la propia agregación es la técnica de Big Data que reduce el problema unas 420 veces.
+
+### 4.3 Modelado y evaluación (OE3)
+
+**Notebook:** `notebooks/04_gold_modelado.py`
+**Salidas:** `gold_itemsets_frecuentes`, `gold_reglas`, `gold_reglas_por_anio`, `gold_benchmark`
+
+| Parámetro | Valor |
+|---|---|
+| Soporte mínimo | 0,5 % de los reclamos del período |
+| Confianza mínima | 60 % |
+| Lift mínimo | > 1,2 |
+| Consecuente | un único ítem `sentido=…`; el antecedente no contiene ítems de sentido |
+| No redundancia | se conserva una regla solo si su confianza supera la de toda regla más general con el mismo consecuente |
+| Estabilidad | lift > 1,2 en al menos 2 de los años 2023, 2024 y 2025 |
+
+**Períodos minados:**
+
+- `2016-2026`: todo el histórico, **sin** el atributo medio de presentación (no existía antes de 2023).
+- `2023-2026`: único tramo con medio de presentación reportado, que sí lo incluye.
+
+| Período | Transacciones distintas | Reclamos | Itemsets frecuentes | Reglas | Estables | % estables |
+|---|---|---|---|---|---|---|
+| 2016-2026 | 29 204 | 20 660 031 | 799 | 40 (27 Infundado, 13 Fundado) | 24 | 60,0 % |
+| 2023-2026 | 42 781 | 4 749 651 | 1 691 | 131 (80 Infundado, 51 Fundado) | 120 | **91,6 %** |
+
+**Indicador OE3:**
+
+| Meta | 2016-2026 | 2023-2026 |
+|---|---|---|
+| ≥ 10 reglas no triviales y no redundantes | Cumple (40) | Cumple (131) |
+| ≥ 70 % estables | No cumple (60 %) | **Cumple (91,6 %)** |
+| FP-Growth y Apriori obtienen el mismo conjunto | Cumple | Cumple |
+
+**Interpretación de la estabilidad:** el histórico completo no alcanza el 70 % porque parte de los patrones de 2016–2022 dejaron de cumplirse desde 2023, año en que además cambió la estructura del reporte (aparece el medio de presentación) y el volumen de reclamos cae a la mitad. Esto constituye un hallazgo en sí mismo: el perfil de los reclamos fundados cambió. Por ello el modelo recomendado para la supervisión actual es el de **2023-2026**.
+
+**Benchmark Apriori vs FP-Growth:** ambos producen exactamente los mismos itemsets. Sobre las transacciones agregadas los dos terminan en milisegundos (FP-Growth entre 1,4 y 1,6 veces más rápido), por lo que la diferencia de rendimiento no es determinante a esta escala: la ganancia principal provino de la agregación ponderada.
+
+**Reglas destacadas (2023-2026, consecuente Fundado):**
+
+| Regla | Soporte | Confianza | Lift |
+|---|---|---|---|
+| departamento=CAJAMARCA + materia=Calidad e idoneidad + servicio=Televisión de paga → Fundado | 0,52 % | 99,2 % | 3,14 |
+| empresa=INTEGRATEL + materia=Calidad e idoneidad + medio=Página web + servicio=Telefonía fija → Fundado | 0,96 % | 97,3 % | 3,08 |
+| empresa=INTEGRATEL + materia=Calidad e idoneidad + medio=Página web + servicio=Televisión de paga → Fundado | 0,53 % | 96,8 % | 3,07 |
+
+Patrón general: los reclamos por **calidad e idoneidad en la prestación del servicio** concentran las resoluciones fundadas, especialmente en INTEGRATEL y cuando se presentan por página web.
+
+**Limitaciones a considerar en el informe:**
+
+- Muchas reglas son variantes cercanas (con y sin `departamento=LIMA Y CALLAO`), porque Lima concentra el 63 % de los reclamos.
+- La categoría `servicio=Otros servicios` aparece en reglas del histórico y tiene poco valor interpretativo.
 
 ## 5. Reproducción
 
 1. Subir el Excel al Volume: `databricks fs cp "10.2 RECLAMOS RESUELTOS.xlsx" dbfs:/Volumes/workspace/osiptel/raw/10.2_reclamos_resueltos.xlsx`
-2. Ejecutar los notebooks en orden sobre cómputo serverless: `01_bronze_ingesta` → `02_silver_limpieza`.
+2. Ejecutar los notebooks en orden sobre cómputo serverless: `01_bronze_ingesta` → `02_silver_limpieza` → `03_gold_transacciones` → `04_gold_modelado`.
 3. Cada notebook valida su propia conciliación y falla si no se cumple.
 
 ---
@@ -166,3 +240,5 @@ Cada fila de Silver resume N reclamos; el soporte de las reglas debe medirse en 
 | 2026-12-11 | Estructura del repositorio, esquema `workspace.osiptel` y Volume `raw` |
 | 2026-12-11 | Capa Bronze (`01_bronze_ingesta`) |
 | 2026-12-11 | Capa Silver (`02_silver_limpieza`) |
+| 2026-12-11 | Base transaccional ponderada (`03_gold_transacciones`) |
+| 2026-12-11 | Modelado FP-Growth ponderado y evaluación (`04_gold_modelado`) |
