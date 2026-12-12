@@ -13,8 +13,9 @@ Registro de decisiones, procedimientos y resultados del Trabajo Final. Cada secc
 1. [Decisiones de plataforma](#1-decisiones-de-plataforma) → Informe 2.1
 2. [Capa Bronze: ingesta](#2-capa-bronze-ingesta) → Informe 2.1 y 2.2 (Comprensión de datos)
 3. [Capa Silver: limpieza y homologación](#3-capa-silver-limpieza-y-homologación) → Informe 2.2 (Preparación de datos), OE1
-4. [Capa Gold: base transaccional y modelado](#4-capa-gold-base-transaccional-y-modelado) → Informe 2.2 (Modelado), 2.3 (Propuesta visual), OE2, OE3 y OE4
-5. [Reproducción](#5-reproducción)
+4. [Capa Gold: base transaccional y modelado](#4-capa-gold-base-transaccional-y-modelado) → Informe 2.2 (Modelado), OE2 y OE3
+5. [Propuesta de valor visual: dashboard](#5-propuesta-de-valor-visual-dashboard-oe4) → Informe 2.3, OE4
+6. [Reproducción](#6-reproducción)
 
 ---
 
@@ -225,37 +226,179 @@ Patrón general: los reclamos por **calidad e idoneidad en la prestación del se
 - Muchas reglas son variantes cercanas (con y sin `departamento=LIMA Y CALLAO`), porque Lima concentra el 63 % de los reclamos.
 - La categoría `servicio=Otros servicios` aparece en reglas del histórico y tiene poco valor interpretativo.
 
-### 4.4 Dashboard (OE4)
+## 5. Propuesta de valor visual: dashboard (OE4)
 
-**Notebook de datos:** `notebooks/05_gold_dashboard.py` → `gold_dash_reclamos`, `gold_dash_reglas`, `gold_dash_reglas_anio`, `gold_dash_flujo`
-**Definición:** `dashboard/build_dashboard.py` genera `dashboard/dashboard.json` (AI/BI Dashboard como código)
-**Dashboard publicado:** "OSIPTEL · Reclamos y reglas de asociación" (`/sql/dashboardsv3/01f1f5dbcbc41ee78b7b16f917379f6b/published`)
+**Dashboard publicado:** "OSIPTEL · Reclamos y reglas de asociación"
+**URL:** `https://dbc-fa44f6fc-f4ec.cloud.databricks.com/sql/dashboardsv3/01f1f5dbcbc41ee78b7b16f917379f6b/published`
 
-**KPI principal: tasa de fundados** = reclamos fundados o parcialmente fundados / reclamos resueltos. Mide la proporción de reclamos resueltos a favor del usuario y orienta la priorización de la supervisión.
+Esta sección tiene dos partes: **5.1** explica cómo se construyó (detalle técnico, paso a paso) y **5.2** explica qué aporta cada vista al negocio y por qué se diseñó así.
 
-| Página | Vistas | Problema que atiende |
+---
+
+### 5.1 Construcción técnica, paso a paso
+
+#### Paso 1 · Elección de la herramienta
+
+Se evaluaron cuatro alternativas:
+
+| Alternativa | Resultado |
+|---|---|
+| Power BI Desktop (prevista en el parcial) | Descartada: solo corre en Windows, obliga a salir de Databricks y el `.pbix` no se puede generar como código |
+| Databricks App (Streamlit/Dash) | Descartada: mayor esfuerzo de desarrollo para un tablero de solo lectura |
+| Tableau Public / Looker Studio | Descartadas: trabajan sobre CSV exportados y pierden la conexión viva con los datos |
+| **AI/BI Dashboards de Databricks** | **Elegida**: lee directamente las tablas Gold, viene incluida en la Free Edition y se puede definir como código (JSON) |
+
+#### Paso 2 · Capa de consumo (tablas Gold para el dashboard)
+
+**Notebook:** `notebooks/05_gold_dashboard.py`. Las tablas del modelo no son cómodas para graficar (nombres técnicos como `empresa=INTEGRATEL PERÚ S.A.A.`, 163 empresas, arreglos). Se creó una capa de consumo con etiquetas legibles y cardinalidad acotada:
+
+| Tabla | Filas | Contenido | Transformaciones |
+|---|---|---|---|
+| `gold_dash_reclamos` | 654 695 | Reclamos por mes, empresa, departamento, servicio, medio, materia y sentido, con `reclamos` y `reclamos_fundados` | Empresas fuera del top 8 → `OTRAS OPERADORAS`; nombres sin sufijo legal (`INTEGRATEL`); materias o sentidos compuestos → `Múltiples materias` / `Múltiple`; `reclamos_fundados` = reclamos con sentido Fundado o Parcialmente fundado |
+| `gold_dash_reglas` | 171 | Reglas de ambos períodos con métricas | Antecedente legible (`Empresa: …  + Materia: …`), consecuente sin prefijo, estabilidad como texto, marca `incluye_lima` |
+| `gold_dash_reglas_anio` | 1 881 | Lift, confianza y soporte de cada regla en cada año | Unión con la etiqueta de la regla |
+| `gold_dash_flujo` | 62 | Pares ítem → sentido para el grafo | Soporte del par tomado de `gold_itemsets_frecuentes`, solo para ítems que aparecen en antecedentes de reglas |
+
+#### Paso 3 · Validación de los datos antes de diseñar
+
+Se ejecutó en el SQL warehouse (Serverless Starter Warehouse, 2X-Small) cada consulta prevista: totales por año, tasa de fundados por empresa, distribución por sentido y materia, conteo de reglas por período, flujo ítem → sentido y lift por año. Esto confirmó que los datos cuentan una historia (no son planos ni vacíos) y definió el diseño. Por ejemplo, la tasa de fundados va del 5,8 % (AMÉRICA MÓVIL) al 75 % (TELEFÓNICA MULTIMEDIA), así que vale la pena compararla entre empresas.
+
+#### Paso 4 · Diseño de datasets y medidas
+
+El dashboard usa 5 datasets SQL sobre la capa de consumo. Las métricas de negocio se definen **una sola vez** como medidas del dataset y todos los widgets las reutilizan con `MEASURE()`:
+
+| Dataset | Origen | Medidas / notas |
 |---|---|---|
-| Resumen ejecutivo | KPIs (reclamos resueltos, tasa de fundados, reglas estables, % de reglas estables); reclamos por mes y sentido; tasa de fundados por empresa; reclamos por materia; tasa de fundados por año | Falta de una visión consolidada del comportamiento de los reclamos |
-| Reglas de asociación | Dispersión soporte vs confianza coloreada por lift; grafo de asociaciones (Sankey ítem → sentido); tabla de reglas | Patrones multivariables no visibles en los reportes tradicionales |
-| Priorización y estabilidad | Mapa de calor empresa × departamento de la tasa de fundados; mapa de calor del lift por año de las 12 reglas estables más fuertes | Priorización de acciones de supervisión y fiscalización |
-| Filtros (globales) | Año, empresa, departamento, servicio | Exploración por segmento |
+| `ds_reclamos` | `gold_dash_reclamos` | `Reclamos resueltos = SUM(reclamos)`; `Tasa de fundados = SUM(reclamos_fundados) / SUM(reclamos)` |
+| `ds_modelo_kpi` | `gold_dash_reglas` (2023-2026) | 1 fila: reglas, reglas estables, % estables, lift máximo |
+| `ds_reglas` | `gold_dash_reglas` | Reglas ordenadas por lift |
+| `ds_estabilidad` | `gold_dash_reglas_anio` | Top 12 reglas estables por lift de cada período, sin variantes con Lima y Callao |
+| `ds_flujo` | `gold_dash_flujo` | Pares ítem → sentido |
 
-**Decisión sobre el grafo:** AI/BI no tiene gráfico de red nativo. El grafo de asociaciones se representa como un Sankey bipartito ítem → sentido de la resolución, donde el ancho es el número de reclamos que comparten el ítem y el sentido.
+La tasa se calcula como **cociente de sumas** y no como promedio de tasas. Así, al filtrar por año, empresa o departamento, el resultado sigue ponderado por el número real de reclamos.
 
-**Hallazgos visibles en el dashboard:**
+#### Paso 5 · Dashboard como código
 
-| Empresa | Reclamos | Tasa de fundados |
+El dashboard no se armó a mano en la interfaz: se definió en `dashboard/build_dashboard.py`, que genera `dashboard/dashboard.json`. Esto permite:
+
+- versionarlo en GitHub junto con los notebooks;
+- regenerarlo de forma idéntica;
+- revisar cambios como cualquier otro código.
+
+El script usa funciones auxiliares (`widget`, `counter`, `filt`) que garantizan que cada campo de un gráfico coincida con el campo de su consulta, que es la causa más frecuente de widgets rotos. Antes del despliegue se verifica automáticamente esa correspondencia.
+
+#### Paso 6 · Estructura de páginas y widgets
+
+| Página | Widget | Tipo |
 |---|---|---|
-| INTEGRATEL | 13,2 M | 44,4 % |
-| AMÉRICA MÓVIL | 4,5 M | 5,8 % |
-| ENTEL | 1,6 M | 34,4 % |
-| VIETTEL | 0,5 M | 15,6 % |
-| TELEFÓNICA MULTIMEDIA | 0,15 M | 75,1 % |
-| OTRAS OPERADORAS | 0,4 M | 75,0 % |
+| Resumen ejecutivo | Reclamos resueltos, Tasa de fundados, Reglas estables, % de reglas estables | `counter` |
+| | Reclamos por mes y sentido | `bar` apilado temporal |
+| | Tasa de fundados por empresa | `bar` horizontal |
+| | Reclamos por materia | `bar` horizontal |
+| | Tasa de fundados por año | `bar` |
+| Reglas de asociación | Filtros de período (por defecto 2023-2026), sentido y estabilidad | `filter-single-select`, `filter-multi-select` |
+| | Dispersión soporte vs confianza, color = lift | `scatter` |
+| | Grafo de asociaciones ítem → sentido | `sankey` |
+| | Tabla de reglas (resalta lift ≥ 2,5) | `table` |
+| Priorización y estabilidad | Filtro de período | `filter-single-select` |
+| | Tasa de fundados por empresa × departamento | `heatmap` |
+| | Lift por año de las 12 reglas estables más fuertes | `heatmap` con etiquetas |
+| Filtros (globales) | Año, empresa, departamento, servicio | `filter-multi-select` |
 
-La tasa de fundados varía entre 26 % (2023) y 44 % (2022) según el año.
+Decisiones de diseño:
 
-## 5. Reproducción
+- **Paleta Okabe-Ito**, apta para daltonismo.
+- **Colores fijos por sentido**, iguales en todos los gráficos: Fundado en bermellón, Parcialmente fundado en naranja, Infundado en azul.
+- **Escalas de color de claro a intenso** para los mapas de calor.
+- **Filtros de período por página:** la página de reglas no se ve afectada por los filtros globales de año, porque las reglas ya están calculadas por período.
+
+#### Paso 7 · Despliegue y publicación (Databricks CLI)
+
+```bash
+python dashboard/build_dashboard.py > dashboard/dashboard.json
+databricks lakeview create --display-name "OSIPTEL · Reclamos y reglas de asociación" \
+  --warehouse-id <WAREHOUSE_ID> --dataset-catalog workspace --dataset-schema osiptel \
+  --serialized-dashboard "$(cat dashboard/dashboard.json)" \
+  --json '{"parent_path": "/Workspace/Users/<usuario>/osiptel-dev/dashboards"}'
+databricks lakeview publish <DASHBOARD_ID> --warehouse-id <WAREHOUSE_ID>
+```
+
+Las consultas usan nombres de tabla sin catálogo; `--dataset-catalog` y `--dataset-schema` los completan. Así el dashboard es portable a otro catálogo. Para modificarlo se usa `lakeview update` sobre el mismo ID, seguido de `publish`, lo que conserva el enlace.
+
+---
+
+### 5.2 Explicación para el negocio: qué responde cada vista y por qué
+
+#### Usuarios y propósito
+
+**Usuarios objetivo:** Dirección de Fiscalización e Instrucción, Dirección de Atención y Protección del Usuario y TRASU.
+**Propósito:** pasar de reportes descriptivos ("cuántos reclamos hubo") a **evidencia para priorizar la supervisión**: dónde, con qué empresa y en qué tipo de reclamo el usuario termina teniendo la razón.
+
+#### El indicador central: tasa de fundados
+
+> **Tasa de fundados** = reclamos resueltos a favor del usuario (Fundado o Parcialmente fundado) / reclamos resueltos.
+
+**Por qué este indicador y no el número de reclamos.** El volumen depende del tamaño de cada empresa: una operadora con más clientes siempre tendrá más reclamos. La tasa de fundados, en cambio, mide **cuántas veces la propia empresa reconoce que el usuario tenía razón**. Una tasa alta en un segmento señala una falla real del servicio en ese segmento. Una tasa muy baja también es una señal: puede indicar buen servicio o resoluciones de primera instancia que no favorecen al usuario, y vale la pena contrastarla con las apelaciones ante el TRASU.
+
+#### Página 1 · Resumen ejecutivo
+
+**Pregunta que responde:** ¿cómo evolucionan los reclamos y dónde se concentran los reclamos fundados?
+
+| Vista | Qué muestra | Por qué le sirve al negocio | Problema que atiende |
+|---|---|---|---|
+| KPIs | 20,7 M de reclamos, la tasa de fundados global y la solidez del modelo (120 reglas estables, 91,6 %) | Lectura en 5 segundos del estado general y de cuánto se puede confiar en los patrones | Falta de una visión consolidada |
+| Reclamos por mes y sentido | Volumen mensual separado por resultado | Detecta picos y cambios de tendencia; muestra que el volumen bajó desde 2023 | Seguimiento del comportamiento sectorial |
+| Tasa de fundados por empresa | Comparación entre operadoras | Ranking directo para priorizar la fiscalización: INTEGRATEL 44 %, ENTEL 34 %, AMÉRICA MÓVIL 5,8 % | Priorización por operadora |
+| Reclamos por materia | Qué se reclama | Facturación y cobro domina en volumen (10,3 M), y calidad del servicio es la segunda (4,5 M) | Focalización temática |
+| Tasa de fundados por año | Evolución del indicador | Permite ver si la situación mejora o empeora; varía entre 26 % y 44 % | Medición de impacto en el tiempo |
+
+#### Página 2 · Reglas de asociación
+
+**Pregunta que responde:** ¿qué combinaciones de empresa, lugar, servicio, canal y materia predicen que un reclamo se resolverá a favor del usuario?
+
+**Cómo leer una regla.** Ejemplo real:
+
+> **SI** empresa = INTEGRATEL **Y** materia = Calidad e idoneidad del servicio **Y** medio = Página web **Y** servicio = Telefonía fija **ENTONCES** Fundado.
+> Confianza 97,3 % · Lift 3,08 · Soporte 0,96 %
+
+En lenguaje de negocio:
+
+- **Confianza 97,3 %:** de cada 100 reclamos con esas características, 97 se resolvieron a favor del usuario.
+- **Lift 3,08:** esa combinación hace 3 veces más probable un resultado fundado que el promedio del período. Mientras más alto el lift, más fuerte es la asociación; 1 significa que no hay relación.
+- **Soporte 0,96 %:** el patrón abarca casi el 1 % de todos los reclamos del período, unos 45 000 casos. No es una anécdota.
+
+| Vista | Qué muestra | Por qué le sirve al negocio |
+|---|---|---|
+| Dispersión soporte vs confianza | Cada punto es una regla; arriba a la derecha están las frecuentes y confiables, y el color intenso indica lift alto | Separa los patrones accionables (frecuentes y fuertes) de los marginales |
+| Grafo de asociaciones (Sankey) | Qué características alimentan cada resultado y con qué volumen | Muestra de un vistazo qué atributos "empujan" hacia Fundado o Infundado, sin leer reglas una por una |
+| Tabla de reglas | Detalle completo, ordenado por lift, con indicador de estabilidad | Base para las acciones de supervisión: cada fila es una hipótesis de fiscalización respaldada por datos |
+
+**Por qué el período 2023-2026 viene seleccionado por defecto.** Es el único tramo que incluye el canal de presentación y su modelo es el más estable (91,6 % de las reglas se sostienen en el tiempo). Es el que describe la situación actual.
+
+#### Página 3 · Priorización y estabilidad
+
+**Pregunta que responde:** ¿dónde actuar primero, y en qué patrones se puede confiar para decidir?
+
+| Vista | Qué muestra | Por qué le sirve al negocio |
+|---|---|---|
+| Mapa de calor empresa × departamento | Tasa de fundados en cada cruce; más intenso = más reclamos resueltos a favor del usuario | Convierte el análisis en una **lista de prioridades geográficas por operadora**: las celdas más intensas son candidatas a supervisión focalizada |
+| Mapa de calor de estabilidad | Lift año a año de las reglas más fuertes | Evita decidir sobre patrones coyunturales: una regla que mantiene lift > 1,2 varios años refleja un problema estructural y no un evento puntual |
+
+#### Hallazgos que el dashboard pone en evidencia
+
+1. **Calidad e idoneidad del servicio es la materia con mayor probabilidad de resolución fundada:** las reglas más fuertes (confianza de 97 a 99 %, lift cercano a 3) la incluyen, especialmente en INTEGRATEL vía página web y en Cajamarca con televisión de paga.
+2. **Gran disparidad entre operadoras:** los usuarios obtienen resolución favorable en el 44 % de los reclamos contra INTEGRATEL y en solo el 5,8 % contra AMÉRICA MÓVIL. Esto amerita contrastarlo con las apelaciones y quejas ante el TRASU.
+3. **El perfil de los reclamos cambió desde 2023:** solo el 60 % de las reglas del histórico completo se mantiene en 2023–2025. Las decisiones deben basarse en el modelo 2023-2026.
+
+#### Cómo se usa en la operación (proceso To-Be)
+
+1. El supervisor revisa los KPIs y la tendencia en la página de resumen.
+2. En el mapa de calor identifica los cruces empresa × departamento con mayor tasa de fundados.
+3. En la tabla de reglas confirma qué combinación de servicio, canal y materia explica esa concentración, y verifica que la regla sea estable.
+4. Prioriza la acción de supervisión o fiscalización con evidencia cuantitativa (soporte, confianza y lift).
+5. Con cada actualización del dataset en Punku se vuelve a ejecutar el pipeline (Bronze → Silver → Gold) y el dashboard se actualiza solo, sin depuración manual.
+
+## 6. Reproducción
 
 1. Subir el Excel al Volume: `databricks fs cp "10.2 RECLAMOS RESUELTOS.xlsx" dbfs:/Volumes/workspace/osiptel/raw/10.2_reclamos_resueltos.xlsx`
 2. Ejecutar los notebooks en orden sobre cómputo serverless: `01_bronze_ingesta` → `02_silver_limpieza` → `03_gold_transacciones` → `04_gold_modelado` → `05_gold_dashboard`.
