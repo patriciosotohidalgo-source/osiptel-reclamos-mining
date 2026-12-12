@@ -466,3 +466,4 @@ En lenguaje de negocio:
 | 2026-12-12 | Notebook único explicado `notebooks/TF_Grupo4_pipeline_explicado.ipynb` (generado con `build_ipynb.py` desde los 5 notebooks) |
 | 2026-12-12 | Notebook único reemplazado por un `.ipynb` explicado por cada notebook (`notebooks/01…05_*.ipynb`, generados con `build_ipynb.py`) |
 | 2026-12-12 | Notebooks .ipynb sin `dbutils.notebook.exit` (Databricks descartaba la salida del resumen al exportar) y con celda de preparación de esquema y volumen en 01 |
+| 2026-12-12 | Guion de la presentación por integrante con glosario y preguntas probables (`docs/presentacion/guion_presentacion.html`) |

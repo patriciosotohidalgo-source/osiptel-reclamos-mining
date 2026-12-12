@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guion de la presentación final</title>
+<meta name="claude:search" content="Guion hablado para exponer una presentación de 23 diapositivas sobre reglas de asociación aplicadas a reclamos de telecomunicaciones, repartido entre cuatro expositores. Muestra una barra con el reparto de diapositivas y tiempos, el texto a decir en cada diapositiva con su transición, un glosario de términos con buscador y preguntas probables del jurado. Parecido a un libreto o teleprompter de exposición académica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1626);--ink:light-dark(#1b2330,#e8edf5);--mute:light-dark(#5b6472,#a3adbd);--navy:light-dark(#1f3864,#9db7e6);--band:light-dark(#1f3864,#152645);--soft:light-dark(#dce6f2,#1a2a47);--line:light-dark(#d5dbe5,#2a3a58);--acc:#e46c0a;
+--p1:#e46c0a;--p2:#2e75b6;--p3:#009e73;--p4:#8e44ad}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Lato,Calibri,Arial,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--band);color:#fff;padding:40px 0 34px}
+header h1{font-size:clamp(30px,4.6vw,48px);line-height:1.05;margin:0 0 10px;font-weight:900}
+header p{margin:0;max-width:70ch;color:#d6e0f0}
+.bar{display:flex;margin:28px 0 10px;border-radius:6px;overflow:hidden;height:56px}
+.bar a{display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-weight:700;font-size:13px;border-right:1px solid rgba(255,255,255,.35)}
+.bar a:last-child{border-right:0}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:16px}
+.who a{color:#fff;text-decoration:none;border-left:0;padding:12px 14px;border-radius:6px;background:rgba(255,255,255,.08);display:block}
+.who a:focus-visible,.bar a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.who b{display:block;font-size:17px}.who span{font-size:14px;color:#c9d5ea}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:middle}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+nav a{flex:none;padding:10px 14px;border-radius:999px;color:var(--navy);text-decoration:none;font-weight:700;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--soft);outline:none}
+@media(max-width:900px){nav{position:static}}
+section{padding:36px 0 8px}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 6px;color:var(--navy)}
+h2 small{display:block;font-size:16px;color:var(--mute);font-weight:400;margin-top:6px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:18px 0 6px}
+.tips div{background:var(--soft);border-radius:8px;padding:14px 16px}
+.tips b{color:var(--navy)}
+.slide{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:22px 0;border-top:1px solid var(--line)}
+.slide:first-of-type{border-top:0}
+.meta .n{font-size:34px;font-weight:900;line-height:1;color:var(--c)}
+.meta .t{font-size:14px;color:var(--mute);margin-top:6px}
+.slide h3{margin:0 0 8px;font-size:20px;line-height:1.25}
+.say{margin:0 0 10px;max-width:75ch}
+.say p{margin:0 0 10px}
+.key{font-size:14px;color:var(--mute);margin:0 0 8px}
+.key b{color:var(--ink)}
+.handoff{display:inline-block;background:var(--c);color:#fff;border-radius:6px;padding:8px 12px;font-size:15px;max-width:75ch}
+.spk{border-left:6px solid var(--c);padding-left:18px}
+@media(max-width:640px){.slide{grid-template-columns:1fr;gap:6px}.meta{display:flex;gap:12px;align-items:baseline}.spk{padding-left:12px}}
+input{font:inherit;font-size:16px;width:100%;max-width:420px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin:12px 0 16px}
+input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin:0}
+dl div{border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+dt{font-weight:900;color:var(--navy)}dt i{font-weight:400;color:var(--mute);font-style:normal;font-size:14px}
+dd{margin:4px 0 0}
+.empty{color:var(--mute)}
+.qa{display:grid;gap:10px}
+details{border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+summary span{font-weight:400;color:var(--mute);font-size:14px}
+details p{margin:10px 0 2px;max-width:80ch}
+footer{margin-top:40px;padding:22px 0;background:var(--band);color:#c9d5ea;font-size:14px}
+@media print{nav,input{display:none}header,footer{background:none;color:#000}header p,.who span{color:#333}.who a{color:#000}.slide{break-inside:avoid}details{break-inside:avoid}details>*{display:block}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>Guion de la presentación final · Grupo 4</h1>
+<p>Reglas de asociación para fortalecer la supervisión y fiscalización regulatoria de OSIPTEL. 23 diapositivas, unos 22 minutos, repartidos entre cuatro expositores. Los tiempos son orientativos y el texto no se lee: es la idea que hay que transmitir con palabras propias.</p>
+<div class="bar" id="bar" aria-label="Reparto de diapositivas por expositor"></div>
+<div class="who" id="who"></div>
+</div>
+</header>
+
+<nav aria-label="Secciones"><div class="wrap" id="nav"></div></nav>
+
+<main class="wrap">
+<section id="consejos">
+<h2>Antes de empezar</h2>
+<div class="tips">
+<div><b>Una idea por diapositiva.</b> Primero la conclusión, después el número que la respalda.</div>
+<div><b>No leer la diapositiva.</b> El público ya la ve: hay que contar lo que no está escrito, el porqué.</div>
+<div><b>Cambio de expositor.</b> Quien termina presenta a quien sigue con la frase de transición, así no hay silencios.</div>
+<div><b>Números clave para todos.</b> 20,66 M reclamos · 35,6 % fundados · 131 reglas · 91,6 % estables.</div>
+</div>
+</section>
+<div id="script"></div>
+
+<section id="preguntas">
+<h2>Preguntas probables del jurado<small>Quién responde y qué decir. Si la pregunta es de otro tema, responde quien expuso esa parte.</small></h2>
+<div class="qa" id="qa"></div>
+</section>
+
+<section id="glosario">
+<h2>Glosario de términos<small>Términos técnicos que aparecen en la presentación, explicados en lenguaje simple.</small></h2>
+<label for="q" class="key">Buscar un término</label><br>
+<input id="q" type="search" placeholder="Ej.: lift, Delta Lake, TRASU" autocomplete="off">
+<dl id="gl"></dl>
+<p class="empty" id="none" hidden>No hay términos que coincidan.</p>
+</section>
+</main>
+
+<footer><div class="wrap">Grupo 4 · 1FIS0299 Data Mining &amp; Big Data · UPC · Lima, 12 de diciembre de 2026. Cifras tomadas del informe final y de los notebooks del pipeline.</div></footer>
+
+<script>
+{
+const P=[
+ {id:"renzo",name:"Renzo Matos",c:"var(--p1)",part:"Introducción y estrategia de datos",from:1,to:6},
+ {id:"alvaro",name:"Alvaro Soto",c:"var(--p2)",part:"CRISP-DM: preparación y modelado",from:7,to:11},
+ {id:"fabian",name:"Fabian Sebastian",c:"var(--p3)",part:"Evaluación, To-Be, KPI y dashboard",from:12,to:17},
+ {id:"neil",name:"Neil Hilario",c:"var(--p4)",part:"Páginas del dashboard, hallazgos y cierre",from:18,to:23}
+];
+const S=[
+ [1,"Portada",40,["Buenos días. Somos el Grupo 4 y presentamos nuestro trabajo final: una solución de Data Mining y Big Data basada en reglas de asociación para fortalecer la supervisión y la fiscalización regulatoria de OSIPTEL.","En el parcial definimos el problema. Hoy mostramos la solución construida, en tres partes: la estrategia de datos, la aplicación de CRISP-DM y el dashboard, y al final medimos los resultados contra los objetivos que nos propusimos."],"Presentar a los cuatro integrantes por su nombre."],
+ [2,"El punto de partida: muchos datos, pocos patrones",60,["OSIPTEL publica en el portal Punku los reclamos resueltos en primera instancia: más de 20 millones entre 2016 y junio de 2026, en 811 mil filas agregadas.","Hoy la supervisión trabaja con reportes descriptivos: cuántos reclamos hay por empresa o por mes. Eso no responde la pregunta importante: qué combinación de empresa, lugar, servicio, canal y materia hace que el usuario termine teniendo la razón. Y eso pasa en el 35,6 % de los casos.","Nuestra propuesta es descubrir esas combinaciones con reglas de asociación y llevarlas a un tablero para priorizar acciones preventivas."],"<b>Idea clave:</b> contar reclamos no es lo mismo que entender por qué se resuelven a favor del usuario."],
+ [3,"Cuatro objetivos, cuatro metas medibles",50,["Estos son los cuatro objetivos específicos, con metas medibles. Primero, depurar el dataset con un flujo automatizado. Segundo, una arquitectura escalable con transacciones ponderadas por volumen de reclamos. Tercero, detectar focos de conflictividad comparando FP-Growth y Apriori. Cuarto, un tablero que ayude a priorizar acciones.","Todo lo que mostramos responde a alguno de ellos, y al cierre volvemos a esta lista con el resultado de cada meta."],""],
+ [4,"Sección 2.1: Estrategia de datos",15,["Empezamos por la estrategia de datos: dónde y cómo procesamos la información."],""],
+ [5,"Toda la solución corre en Databricks, con costo US$ 0",70,["Toda la solución se implementó en Databricks Free Edition, sin costo. Usamos Spark para procesar, Delta Lake para guardar las tablas, Unity Catalog para gobernarlas y AI/BI Dashboards para visualizar.","En el parcial habíamos propuesto Power BI; lo cambiamos por AI/BI para no salir de la plataforma: los datos, el modelo y el tablero viven en el mismo lugar.","La ingesta es por lotes porque OSIPTEL publica mensualmente, y todo el código está versionado en GitHub."],"Señalar el recorrido del diagrama de izquierda a derecha."],
+ [6,"Arquitectura Medallion: cada capa con una responsabilidad",70,["Organizamos los datos en la arquitectura Medallion. Bronze guarda el archivo tal como se publica, con columnas de auditoría. Silver tiene los datos limpios y homologados. Gold tiene la base transaccional y las reglas, más una capa de consumo para el dashboard.","Lo más importante es la última línea: los 20 660 031 reclamos cuadran en todas las capas. Cada notebook verifica el total contra la capa anterior y se detiene si algo no coincide. Ningún reclamo se pierde en el camino."],"<b>Transición:</b> «Con los datos organizados, Alvaro explica cómo aplicamos la minería de datos.»"],
+ [7,"Sección 2.2: Estrategia de Data Mining",15,["Gracias, Renzo. Ahora la estrategia de minería de datos, siguiendo las seis fases de CRISP-DM."],""],
+ [8,"CRISP-DM aplicado al caso",50,["Recorremos CRISP-DM en orden. La comprensión del negocio viene del parcial: queremos reglas cuyo resultado sea el sentido de la resolución. En comprensión de los datos encontramos siete problemas de calidad. Después vienen preparación, modelado, evaluación e implementación.","Cada fase es un notebook versionado, así que la solución completa se puede volver a ejecutar cada vez que OSIPTEL publique datos nuevos. Me detengo en preparación y modelado, que son el núcleo técnico."],""],
+ [9,"Preparación: de datos sucios a catálogos limpios",80,["Estos son los problemas que encontramos. Las mismas empresas aparecían escritas de distintas formas: 178 variantes que quedaron en 163. Había un guion como valor vacío, valores compuestos separados por una barra, fechas en el último día del mes y algunos conteos vacíos o con decimales. Cada uno tiene su tratamiento, y los registros descartados quedan guardados con su motivo.","El hallazgo más importante es que el medio de presentación no se registraba antes de 2023. No es un error: el campo no existía. Por eso minamos dos períodos por separado.","Resultado del primer objetivo: 100 % de registros válidos y cero variantes duplicadas, frente a una meta de 95 %."],"<b>Dato para preguntas:</b> la homologación se hace con una clave sin mayúsculas, tildes ni espacios."],
+ [10,"La clave técnica: FP-Growth ponderado",80,["Esta es la decisión técnica que hizo viable el proyecto. Cada fila del dataset no es un reclamo: resume muchos reclamos con las mismas características. Expandir todo serían 20 millones de transacciones.","En lugar de eso, cada fila se convierte en una transacción con un peso igual a su número de reclamos. El algoritmo FP-Growth guarda conteos en su árbol, así que puede recibir ese peso directamente. El resultado es matemáticamente idéntico a minar cada reclamo, pero sobre unas 30 a 43 mil transacciones por período, y se resuelve en segundos.","El segundo objetivo se cumple: el 100 % de los reclamos está conciliado en la base transaccional."],"Señalar el ejemplo de transacción de la diapositiva."],
+ [11,"Modelado: reglas de clase con umbrales exigentes",70,["Para el modelado usamos los umbrales comprometidos en el parcial: soporte de al menos 0,5 % del total de reclamos, confianza de al menos 60 % y lift mayor que 1,2.","Además, fijamos el consecuente: la regla siempre termina en el sentido de la resolución, para evitar reglas triviales. Y eliminamos redundancias: una regla más específica solo se queda si mejora la confianza de sus versiones más generales.","Minamos dos períodos, 2016-2026 sin canal y 2023-2026 con canal, y usamos Apriori como referencia."],"<b>Transición:</b> «Fabian muestra cómo evaluamos esas reglas.»"],
+ [12,"Evaluación: el modelo 2023-2026 es el estable",80,["Gracias, Alvaro. Una regla sirve para supervisar solo si se repite en el tiempo. Por eso la consideramos estable si mantiene lift mayor que 1,2 en al menos dos de los años 2023, 2024 y 2025.","El modelo 2023-2026 obtiene 131 reglas, y 120 son estables: 91,6 %, por encima de la meta de 70 %. El histórico completo se queda en 60 %, y eso también es un hallazgo: los patrones de 2016 a 2022 dejaron de cumplirse, el perfil de los reclamos cambió.","Además, FP-Growth y Apriori encontraron exactamente los mismos itemsets en los dos períodos, y FP-Growth fue entre 1,4 y 1,6 veces más rápido."],"<b>Idea clave:</b> para supervisar hoy se usa el modelo 2023-2026."],
+ [13,"Cómo se lee una regla",70,["Así se traduce una regla al lenguaje del negocio. Si el reclamo es contra INTEGRATEL, por calidad e idoneidad del servicio, presentado por página web y sobre telefonía fija, entonces se resuelve Fundado.","La confianza de 97,3 % dice que 97 de cada 100 reclamos así se resuelven a favor del usuario. El lift de 3,08 dice que eso es tres veces más probable que el promedio. Y el soporte de 0,96 % son unos 45 000 reclamos: no es una anécdota.","Cada regla es una hipótesis de fiscalización respaldada por datos."],"Mencionar la regla más fuerte: Cajamarca, calidad e idoneidad y televisión de paga, con 99,2 % de confianza."],
+ [14,"Sección 2.3: Propuesta de valor visual",15,["Pasamos a la propuesta de valor visual: cómo cambia el proceso y qué indicadores usamos."],""],
+ [15,"Proceso To-Be: del reporte manual a la evidencia",70,["En el proceso actual, el As-Is, el analista depura los datos a mano en hojas de cálculo cada vez que se publican. En el To-Be, arriba, el pipeline automatizado hace esa tarea.","Abajo está el trabajo del supervisor: revisa los KPI, identifica los cruces críticos de empresa y departamento, y antes de priorizar una acción confirma que una regla estable la explique. Si ninguna regla estable lo explica, no se actúa por intuición: se monitorea en el siguiente ciclo."],"Señalar el rombo de decisión del flujograma."],
+ [16,"KPI central: la tasa de fundados",60,["Nuestro indicador central es la tasa de fundados: los reclamos fundados y parcialmente fundados divididos entre los reclamos resueltos.","¿Por qué no el volumen? Porque el volumen engaña: la empresa con más clientes siempre tiene más reclamos. La tasa mide cuántas veces la propia empresa reconoce que el usuario tenía razón, y eso sí permite comparar operadoras de distinto tamaño. Además se calcula como cociente de sumas, así que sigue siendo correcta cuando se aplican filtros."],""],
+ [17,"Dashboard: tres páginas para decidir",50,["El dashboard tiene tres páginas y cada una responde una pregunta del supervisor: cómo evolucionan los reclamos, qué combinaciones predicen una resolución fundada, y dónde actuar primero.","Está construido en AI/BI de Databricks y definido como código, así que se puede versionar y regenerar igual. Usa una paleta apta para personas con daltonismo y un color fijo para cada sentido de la resolución."],"<b>Transición:</b> «Neil nos muestra cada página y los hallazgos.»"],
+ [18,"Resumen ejecutivo",50,["Gracias, Fabian. La primera página resume el estado general: cuatro KPI arriba, los reclamos por mes y sentido, y la tasa de fundados por empresa, por materia y por año.","Dos cosas para notar: el volumen de reclamos cae desde 2023, y hay una gran diferencia entre operadoras, que vamos a ver en detalle en un momento."],""],
+ [19,"Reglas de asociación",50,["La segunda página muestra las reglas. En la dispersión, arriba a la derecha están las reglas frecuentes y confiables, y el color indica el lift. El grafo muestra qué características alimentan cada sentido de la resolución.","Abajo, la tabla ordenada por lift es, en la práctica, la lista de hipótesis de fiscalización."],""],
+ [20,"Priorización y estabilidad",60,["La tercera página es la de decisión. El mapa de calor cruza empresa y departamento: las celdas más intensas son candidatas a supervisión focalizada. A la derecha, el lift de las reglas año a año: las que se sostienen son focos recurrentes, no coyunturales.","Aclaración: 2026 es un año incompleto, solo hasta junio, por eso algunos valores bajan ese año."],""],
+ [21,"Hallazgo: gran disparidad entre operadoras",70,["El hallazgo más llamativo: las dos operadoras más grandes se comportan de forma opuesta. El 44,4 % de los 13,2 millones de reclamos contra INTEGRATEL se resuelve a favor del usuario, frente a solo 5,8 % en AMÉRICA MÓVIL, con 4,5 millones.","Una tasa tan baja puede reflejar buen servicio o resoluciones poco favorables al usuario. Los datos no permiten afirmar cuál de las dos, y por eso recomendamos contrastarla con las apelaciones ante el TRASU."],"<b>Cuidado:</b> no afirmar que una empresa resuelve mal; es una hipótesis para revisar."],
+ [22,"Cumplimiento de objetivos",60,["Volvemos a los cuatro objetivos. El primero se cumple con 100 % de registros válidos. El segundo, con 100 % de reclamos conciliados. El tercero, con 131 reglas, 91,6 % estables y coincidencia total entre FP-Growth y Apriori.","El cuarto se validó con la lista de verificación del parcial: los cuatro integrantes, en rol de supervisor, calificaron cada vista con al menos 4 sobre 5 en utilidad y claridad. Es una validación interna, y el siguiente paso es repetirla con usuarios de OSIPTEL."],""],
+ [23,"Conclusiones y recomendaciones",70,["Para cerrar: la solución permite pasar de contar reclamos a saber con qué empresa, dónde y en qué tipo de reclamo el usuario termina teniendo la razón, sin costo de plataforma.","Recomendamos priorizar la supervisión con las reglas estables de mayor lift, contrastar las tasas muy bajas con las apelaciones del TRASU, programar el pipeline como un trabajo mensual e integrar otros datasets, como los reclamos presentados, el TRASU y datos del INEI.","Muchas gracias. Quedamos atentos a sus preguntas."],"Mirar al jurado al cerrar; no terminar leyendo la diapositiva."]
+];
+const QA=[
+ ["¿Por qué reglas de asociación y no un modelo de clasificación?","alvaro","Porque el objetivo es explicar, no solo predecir. Una regla se lee directamente («si pasa esto, se resuelve así») y cada una es una hipótesis de fiscalización. Además, el dataset es agregado y categórico, que es justo el caso para el que están pensadas las reglas de asociación."],
+ ["¿El peso no cambia los resultados frente a analizar reclamo por reclamo?","alvaro","No. FP-Growth guarda conteos en cada nodo del árbol, así que insertar una transacción con peso N es lo mismo que insertarla N veces. Lo verificamos: recalculamos el soporte de cada itemset con una matriz binaria y no hubo ninguna diferencia."],
+ ["¿Por qué un soporte de 0,5 % y no otro valor?","alvaro","Es el umbral comprometido en el parcial. Sobre 4,7 millones de reclamos, 0,5 % son unos 23 700 reclamos: suficiente para que una regla no sea una anécdota y deje decenas de reglas para analizar."],
+ ["¿Por qué dos modelos y cuál recomiendan?","fabian","Porque el medio de presentación solo existe desde 2023. Recomendamos el modelo 2023-2026: tiene más información y 91,6 % de reglas estables; el histórico solo llega a 60 % porque los patrones cambiaron."],
+ ["¿Qué significa que FP-Growth y Apriori den lo mismo?","fabian","Que el resultado no depende del algoritmo: ambos son exactos y encuentran el mismo conjunto de itemsets frecuentes. La diferencia es la velocidad: FP-Growth fue entre 1,4 y 1,6 veces más rápido."],
+ ["¿Por qué Databricks y no Power BI, como decía el parcial?","renzo","Para tener datos, procesamiento, modelo y tablero en una misma plataforma gobernada, sin exportar archivos. La Free Edition no tiene costo y el dashboard queda definido como código."],
+ ["¿Cómo se actualiza cuando OSIPTEL publica datos nuevos?","renzo","Se sube el nuevo archivo al volumen y se reejecutan los cinco notebooks en orden. Cada uno valida sus totales, y el dashboard se actualiza solo porque lee las tablas Gold. La recomendación es programarlo como un trabajo mensual."],
+ ["¿La validación del objetivo 4 no es poco objetiva si la hizo el propio equipo?","neil","El parcial define que los evaluadores pueden ser el docente o los integrantes en rol de supervisor, y así lo hicimos, con la lista de verificación. Lo presentamos como validación interna y recomendamos repetirla con usuarios de OSIPTEL."],
+ ["¿Una tasa de fundados baja significa que la empresa resuelve mal?","neil","No necesariamente. Puede ser buen servicio o resoluciones desfavorables al usuario. Por eso recomendamos cruzarla con las apelaciones ante el TRASU, que muestran si el usuario no quedó conforme."]
+];
+const G=[
+ ["Regla de asociación","Patrón de la forma «si A, entonces B» que se descubre en los datos. Ejemplo: si el reclamo es por calidad e idoneidad en televisión de paga, entonces se resuelve Fundado."],
+ ["Antecedente","Parte «si…» de la regla: las características del reclamo (empresa, departamento, servicio, medio, materia)."],
+ ["Consecuente","Parte «entonces…» de la regla. En este proyecto siempre es el sentido de la resolución."],
+ ["Ítem e itemset","Un ítem es una característica (por ejemplo, empresa = ENTEL). Un itemset es un conjunto de ítems que aparecen juntos."],
+ ["Transacción","Conjunto de ítems que describe a un grupo de reclamos con las mismas características."],
+ ["Transacción ponderada","Transacción con un peso igual al número de reclamos que representa. Permite analizar 20,66 M de reclamos sin expandirlos uno por uno."],
+ ["Soporte","Porcentaje del total de reclamos que cumple toda la regla. Mide qué tan frecuente es. Umbral: ≥ 0,5 %."],
+ ["Confianza","De los reclamos que cumplen el antecedente, porcentaje que termina en el consecuente. Mide qué tan confiable es. Umbral: ≥ 60 %."],
+ ["Lift","Cuántas veces más probable es el resultado cuando se da el patrón, frente al promedio. Lift 3 = tres veces más probable; lift 1 = no hay relación. Umbral: > 1,2."],
+ ["Regla estable","Regla que mantiene lift > 1,2 en al menos dos de los años 2023, 2024 y 2025. Indica un patrón recurrente, no un hecho aislado."],
+ ["Regla redundante","Regla más específica que no mejora la confianza de una versión más general. Se descarta porque no aporta información nueva."],
+ ["FP-Growth","Algoritmo que encuentra itemsets frecuentes comprimiendo los datos en un árbol (FP-tree), sin generar todas las combinaciones posibles. Es el algoritmo principal del proyecto."],
+ ["Apriori","Algoritmo clásico de reglas de asociación que genera candidatos nivel por nivel. Se usó como referencia para comprobar que FP-Growth da el mismo resultado."],
+ ["pyfim","Librería de Python, de Christian Borgelt, con FP-Growth y Apriori que aceptan transacciones con peso."],
+ ["CRISP-DM","Metodología estándar de minería de datos en seis fases: negocio, datos, preparación, modelado, evaluación e implementación."],
+ ["Big Data","Conjunto de técnicas y herramientas para procesar volúmenes de datos que superan a las herramientas de oficina, como Excel."],
+ ["Databricks","Plataforma en la nube para procesar datos y hacer analítica. Se usó la Free Edition, sin costo."],
+ ["Apache Spark","Motor de procesamiento distribuido que usa Databricks para trabajar con grandes volúmenes de datos."],
+ ["Delta Lake","Formato de tablas que agrega confiabilidad a los archivos de datos: historial de versiones y escrituras seguras."],
+ ["Unity Catalog","Sistema de gobierno de Databricks: organiza tablas y archivos en catálogo, esquema y tabla, y controla los permisos."],
+ ["Volumen","Espacio de Unity Catalog para guardar archivos, como el Excel de origen."],
+ ["Arquitectura Medallion","Organización de los datos en capas de calidad creciente: Bronze, Silver y Gold."],
+ ["Bronze","Capa con el dato tal como se publica, sin cambios, más columnas de auditoría."],
+ ["Silver","Capa con los datos limpios, homologados y sin duplicados."],
+ ["Gold","Capa con datos listos para el negocio: base transaccional, reglas y tablas del dashboard."],
+ ["Notebook","Documento que combina código, explicaciones y resultados. El pipeline tiene cinco."],
+ ["Serverless","Modo de cómputo en el que la plataforma asigna los recursos sola, sin configurar servidores."],
+ ["Pipeline","Secuencia automatizada de pasos que lleva los datos desde el origen hasta el resultado."],
+ ["AI/BI Dashboards","Herramienta de tableros de Databricks que se usó en lugar de Power BI."],
+ ["Homologación","Unificar las distintas formas de escribir un mismo valor (por ejemplo, «ENTEL PERÚ S.A.» y «Entel Peru S.A.»)."],
+ ["Valor centinela","Valor que se usa para indicar que falta un dato, como el guion «-» en el medio de presentación."],
+ ["Conciliación","Verificación de que el total de reclamos coincide entre el origen y cada capa."],
+ ["Tasa de fundados","(Fundados + Parcialmente fundados) ÷ reclamos resueltos. Indicador central del tablero."],
+ ["Fundado / Infundado","Fundado: se le da la razón al usuario. Infundado: no se le da. Parcialmente fundado: se le da en parte. Improcedente: el reclamo no cumple los requisitos para evaluarse."],
+ ["KPI","Indicador clave de desempeño: un número que resume si se está logrando un objetivo."],
+ ["As-Is / To-Be","As-Is es el proceso actual. To-Be es el proceso propuesto con la solución."],
+ ["Mapa de calor","Gráfico de cuadrícula donde la intensidad del color representa un valor; aquí, la tasa de fundados por empresa y departamento."],
+ ["Grafo de asociaciones (Sankey)","Diagrama de flujos que muestra qué características llevan a cada sentido de la resolución; el ancho indica la cantidad de reclamos."],
+ ["OSIPTEL","Organismo Supervisor de Inversión Privada en Telecomunicaciones del Perú."],
+ ["Punku","Portal de datos abiertos de OSIPTEL, de donde se obtuvo el dataset 10.2."],
+ ["TRASU","Tribunal Administrativo de Solución de Reclamos de Usuarios de OSIPTEL: resuelve las apelaciones (segunda instancia)."],
+ ["Primera instancia","Etapa en la que la propia empresa operadora resuelve el reclamo del usuario."],
+ ["OE1 a OE4","Objetivos específicos del proyecto: depuración, arquitectura, detección de focos y tablero."]
+];
+const own=n=>P.find(p=>n>=p.from&&n<=p.to);
+const fmt=s=>{const m=Math.floor(s/60),r=s%60;return m?`${m} min${r?` ${r} s`:''}`:`${r} s`};
+document.getElementById('bar').innerHTML=P.map(p=>{const t=S.filter(s=>s[0]>=p.from&&s[0]<=p.to).reduce((a,s)=>a+s[2],0);return `<a href="#${p.id}" style="background:${p.c};flex:${t}" title="${p.name}">${p.from}–${p.to}</a>`}).join('');
+document.getElementById('who').innerHTML=P.map(p=>{const t=S.filter(s=>s[0]>=p.from&&s[0]<=p.to).reduce((a,s)=>a+s[2],0);return `<a href="#${p.id}"><b><span class="dot" style="background:${p.c}"></span>${p.name}</b><span>${p.part} · diapositivas ${p.from} a ${p.to} · ${fmt(t)}</span></a>`}).join('');
+document.getElementById('nav').innerHTML=[["consejos","Antes de empezar"],...P.map(p=>[p.id,p.name]),["preguntas","Preguntas"],["glosario","Glosario"]].map(([h,t])=>`<a href="#${h}">${t}</a>`).join('');
+document.getElementById('script').innerHTML=P.map(p=>`<section id="${p.id}" class="spk" style="--c:${p.c}"><h2>${p.name}<small>${p.part} · diapositivas ${p.from} a ${p.to} · ${fmt(S.filter(s=>s[0]>=p.from&&s[0]<=p.to).reduce((a,s)=>a+s[2],0))}</small></h2>${S.filter(s=>s[0]>=p.from&&s[0]<=p.to).map(([n,t,sec,say,note])=>`<article class="slide"><div class="meta"><div class="n">${n}</div><div class="t">${fmt(sec)}</div></div><div><h3>${t}</h3><div class="say">${say.map(x=>`<p>${x}</p>`).join('')}</div>${note?(note.startsWith('<b>Transición')?`<div class="handoff">${note}</div>`:`<p class="key">${note.startsWith('<b>')?note:`<b>Nota:</b> ${note}`}</p>`):''}</div></article>`).join('')}</section>`).join('');
+document.getElementById('qa').innerHTML=QA.map(([q,w,a])=>{const p=P.find(x=>x.id===w);return `<details><summary>${q} <span>· responde ${p.name}</span></summary><p>${a}</p></details>`}).join('');
+const gl=document.getElementById('gl'),none=document.getElementById('none');
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const draw=q=>{const k=norm(q.trim());const r=G.filter(([t,d])=>!k||norm(t+' '+d).includes(k));gl.innerHTML=r.map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('');none.hidden=r.length>0};
+draw('');
+document.getElementById('q').addEventListener('input',e=>draw(e.target.value));
+}
+</script>
+</body>
+</html>
