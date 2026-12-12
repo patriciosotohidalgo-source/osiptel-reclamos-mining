@@ -1,0 +1,1592 @@
+{
+ "datasets": [
+  {
+   "name": "ds_reclamos",
+   "displayName": "Reclamos resueltos",
+   "queryLines": [
+    "SELECT mes, anio, empresa, departamento, servicio, medio, materia, sentido, reclamos, reclamos_fundados\n",
+    "FROM gold_dash_reclamos\n"
+   ],
+   "columns": [
+    {
+     "displayName": "Reclamos resueltos",
+     "description": "Total de reclamos resueltos en primera instancia",
+     "expression": "SUM(`reclamos`)"
+    },
+    {
+     "displayName": "Tasa de fundados",
+     "description": "Reclamos fundados o parcialmente fundados / reclamos resueltos",
+     "expression": "SUM(`reclamos_fundados`) * 1.0 / SUM(`reclamos`)"
+    }
+   ]
+  },
+  {
+   "name": "ds_modelo_kpi",
+   "displayName": "KPIs del modelo (2023-2026)",
+   "queryLines": [
+    "SELECT COUNT(*) AS reglas,\n",
+    "       SUM(CASE WHEN estabilidad = 'Estable' THEN 1 ELSE 0 END) AS reglas_estables,\n",
+    "       SUM(CASE WHEN estabilidad = 'Estable' THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS pct_estables,\n",
+    "       MAX(lift) AS lift_max\n",
+    "FROM gold_dash_reglas\n",
+    "WHERE periodo = '2023-2026'\n"
+   ]
+  },
+  {
+   "name": "ds_reglas",
+   "displayName": "Reglas de asociación",
+   "queryLines": [
+    "SELECT periodo, regla_id, antecedente, consecuente, n_antecedente, reclamos, soporte, confianza, lift,\n",
+    "       mejora, anios_estables, estabilidad,\n",
+    "       CASE WHEN incluye_lima THEN 'Sí' ELSE 'No' END AS incluye_lima\n",
+    "FROM gold_dash_reglas\n",
+    "ORDER BY lift DESC\n"
+   ]
+  },
+  {
+   "name": "ds_estabilidad",
+   "displayName": "Estabilidad temporal (top 12 reglas estables)",
+   "queryLines": [
+    "WITH top AS (\n",
+    "  SELECT periodo, regla_id,\n",
+    "         ROW_NUMBER() OVER (PARTITION BY periodo ORDER BY lift DESC) AS rk\n",
+    "  FROM gold_dash_reglas\n",
+    "  WHERE estabilidad = 'Estable' AND NOT incluye_lima\n",
+    ")\n",
+    "SELECT a.periodo, CONCAT(a.regla_id, ' → ', a.consecuente) AS regla, CAST(a.anio AS STRING) AS anio, a.lift\n",
+    "FROM gold_dash_reglas_anio a\n",
+    "JOIN top t ON a.periodo = t.periodo AND a.regla_id = t.regla_id\n",
+    "WHERE t.rk <= 12 AND a.lift IS NOT NULL\n"
+   ]
+  },
+  {
+   "name": "ds_flujo",
+   "displayName": "Flujo ítem → sentido",
+   "queryLines": [
+    "SELECT periodo, atributo, item, consecuente, reclamos\n",
+    "FROM gold_dash_flujo\n"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "resumen",
+   "displayName": "Resumen ejecutivo",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "titulo-resumen",
+      "multilineTextboxSpec": {
+       "lines": [
+        "# Reclamos de usuarios de telecomunicaciones — OSIPTEL\n",
+        "\n",
+        "Reclamos resueltos en primera instancia (dataset 10.2, portal Punku), 2016–2026. La **tasa de fundados** mide la proporción de reclamos resueltos a favor del usuario: es el indicador que orienta la priorización de la supervisión."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi-reclamos",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_reclamos",
+         "fields": [
+          {
+           "name": "measure(Reclamos resueltos)",
+           "expression": "MEASURE(`Reclamos resueltos`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "measure(Reclamos resueltos)",
+         "displayName": "Reclamos resueltos",
+         "format": {
+          "type": "number",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Reclamos resueltos"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi-tasa",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_reclamos",
+         "fields": [
+          {
+           "name": "measure(Tasa de fundados)",
+           "expression": "MEASURE(`Tasa de fundados`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "measure(Tasa de fundados)",
+         "displayName": "Tasa de fundados",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Tasa de fundados",
+        "showDescription": true,
+        "description": "Fundados + parcialmente fundados / reclamos resueltos"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi-reglas",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_modelo_kpi",
+         "fields": [
+          {
+           "name": "reglas_estables",
+           "expression": "`reglas_estables`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "reglas_estables",
+         "displayName": "Reglas estables (2023-2026)"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Reglas estables (2023-2026)",
+        "showDescription": true,
+        "description": "Reglas con lift > 1,2 en al menos 2 de 2023, 2024 y 2025"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi-estables",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_modelo_kpi",
+         "fields": [
+          {
+           "name": "pct_estables",
+           "expression": "`pct_estables`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "pct_estables",
+         "displayName": "% de reglas estables",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "% de reglas estables",
+        "showDescription": true,
+        "description": "Meta OE3: ≥ 70 %"
+       }
+      }
+     },
+     "position": {
+      "x": 9,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "tendencia-sentido",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_reclamos",
+         "fields": [
+          {
+           "name": "monthly(mes)",
+           "expression": "DATE_TRUNC(\"MONTH\", `mes`)"
+          },
+          {
+           "name": "sentido",
+           "expression": "`sentido`"
+          },
+          {
+           "name": "measure(Reclamos resueltos)",
+           "expression": "MEASURE(`Reclamos resueltos`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "frame": {
+        "showTitle": true,
+        "title": "Reclamos resueltos por mes y sentido de la resolución"
+       },
+       "encodings": {
+        "x": {
+         "fieldName": "monthly(mes)",
+         "scale": {
+          "type": "temporal"
+         },
+         "axis": {
+          "hideTitle": true
+         }
+        },
+        "y": {
+         "fieldName": "measure(Reclamos resueltos)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Reclamos",
+         "format": {
+          "type": "number",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        },
+        "color": {
+         "fieldName": "sentido",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Fundado",
+            "color": "#D55E00"
+           },
+           {
+            "value": "Parcialmente fundado",
+            "color": "#E69F00"
+           },
+           {
+            "value": "Infundado",
+            "color": "#0072B2"
+           },
+           {
+            "value": "Improcedente",
+            "color": "#56B4E9"
+           },
+           {
+            "value": "Inadmisible",
+            "color": "#009E73"
+           },
+           {
+            "value": "Otros",
+            "color": "#999999"
+           },
+           {
+            "value": "Múltiple",
+            "color": "#CC79A7"
+           }
+          ]
+         },
+         "displayName": "Sentido"
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 5,
+      "width": 8,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "tasa-empresa",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_reclamos",
+         "fields": [
+          {
+           "name": "empresa",
+           "expression": "`empresa`"
+          },
+          {
+           "name": "measure(Tasa de fundados)",
+           "expression": "MEASURE(`Tasa de fundados`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "frame": {
+        "showTitle": true,
+        "title": "Tasa de fundados por empresa",
+        "showDescription": true,
+        "description": "Proporción de reclamos resueltos a favor del usuario"
+       },
+       "encodings": {
+        "x": {
+         "fieldName": "measure(Tasa de fundados)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Tasa de fundados",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        },
+        "y": {
+         "fieldName": "empresa",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "value"
+          }
+         },
+         "axis": {
+          "hideTitle": true
+         }
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 8,
+      "y": 5,
+      "width": 4,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "reclamos-materia",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_reclamos",
+         "fields": [
+          {
+           "name": "materia",
+           "expression": "`materia`"
+          },
+          {
+           "name": "measure(Reclamos resueltos)",
+           "expression": "MEASURE(`Reclamos resueltos`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "frame": {
+        "showTitle": true,
+        "title": "Reclamos por materia reclamable"
+       },
+       "encodings": {
+        "x": {
+         "fieldName": "measure(Reclamos resueltos)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Reclamos",
+         "format": {
+          "type": "number",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        },
+        "y": {
+         "fieldName": "materia",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "value"
+          }
+         },
+         "axis": {
+          "hideTitle": true
+         }
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 11,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "tasa-anio",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_reclamos",
+         "fields": [
+          {
+           "name": "anio",
+           "expression": "`anio`"
+          },
+          {
+           "name": "measure(Tasa de fundados)",
+           "expression": "MEASURE(`Tasa de fundados`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "frame": {
+        "showTitle": true,
+        "title": "Tasa de fundados por año",
+        "showDescription": true,
+        "description": "Desde 2023 se reporta el medio de presentación"
+       },
+       "encodings": {
+        "x": {
+         "fieldName": "anio",
+         "scale": {
+          "type": "categorical"
+         },
+         "axis": {
+          "hideTitle": true
+         }
+        },
+        "y": {
+         "fieldName": "measure(Tasa de fundados)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Tasa de fundados",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 11,
+      "width": 6,
+      "height": 6
+     }
+    }
+   ]
+  },
+  {
+   "name": "reglas",
+   "displayName": "Reglas de asociación",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "titulo-reglas",
+      "multilineTextboxSpec": {
+       "lines": [
+        "## Reglas de asociación (FP-Growth ponderado)\n",
+        "\n",
+        "Soporte ≥ 0,5 %, confianza ≥ 60 %, lift > 1,2, consecuente = sentido de la resolución. El período **2023-2026** incluye el medio de presentación y es el modelo recomendado."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "f-periodo-reglas",
+      "queries": [
+       {
+        "name": "f-periodo-reglas_ds_reglas",
+        "query": {
+         "datasetName": "ds_reglas",
+         "fields": [
+          {
+           "name": "periodo",
+           "expression": "`periodo`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f-periodo-reglas_ds_flujo",
+        "query": {
+         "datasetName": "ds_flujo",
+         "fields": [
+          {
+           "name": "periodo",
+           "expression": "`periodo`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-single-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "periodo",
+          "displayName": "Período",
+          "queryName": "f-periodo-reglas_ds_reglas"
+         },
+         {
+          "fieldName": "periodo",
+          "displayName": "Período",
+          "queryName": "f-periodo-reglas_ds_flujo"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Período"
+       },
+       "selection": {
+        "defaultSelection": {
+         "values": {
+          "dataType": "STRING",
+          "values": [
+           {
+            "value": "2023-2026"
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 4,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "f-consecuente",
+      "queries": [
+       {
+        "name": "f-consecuente_ds_reglas",
+        "query": {
+         "datasetName": "ds_reglas",
+         "fields": [
+          {
+           "name": "consecuente",
+           "expression": "`consecuente`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f-consecuente_ds_flujo",
+        "query": {
+         "datasetName": "ds_flujo",
+         "fields": [
+          {
+           "name": "consecuente",
+           "expression": "`consecuente`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "consecuente",
+          "displayName": "Sentido (consecuente)",
+          "queryName": "f-consecuente_ds_reglas"
+         },
+         {
+          "fieldName": "consecuente",
+          "displayName": "Sentido (consecuente)",
+          "queryName": "f-consecuente_ds_flujo"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Sentido (consecuente)"
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 2,
+      "width": 4,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "f-estabilidad",
+      "queries": [
+       {
+        "name": "f-estabilidad_ds_reglas",
+        "query": {
+         "datasetName": "ds_reglas",
+         "fields": [
+          {
+           "name": "estabilidad",
+           "expression": "`estabilidad`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "estabilidad",
+          "displayName": "Estabilidad",
+          "queryName": "f-estabilidad_ds_reglas"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Estabilidad"
+       }
+      }
+     },
+     "position": {
+      "x": 8,
+      "y": 2,
+      "width": 4,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "dispersion-reglas",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_reglas",
+         "fields": [
+          {
+           "name": "soporte",
+           "expression": "`soporte`"
+          },
+          {
+           "name": "confianza",
+           "expression": "`confianza`"
+          },
+          {
+           "name": "lift",
+           "expression": "`lift`"
+          },
+          {
+           "name": "regla_id",
+           "expression": "`regla_id`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "scatter",
+       "frame": {
+        "showTitle": true,
+        "title": "Dispersión de reglas: soporte vs confianza (color = lift)",
+        "showDescription": true,
+        "description": "Arriba a la derecha: reglas frecuentes y confiables; más intenso = asociación más fuerte"
+       },
+       "encodings": {
+        "x": {
+         "fieldName": "soporte",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Soporte",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        },
+        "y": {
+         "fieldName": "confianza",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Confianza",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        },
+        "color": {
+         "fieldName": "lift",
+         "displayName": "Lift",
+         "scale": {
+          "type": "quantitative",
+          "colorRamp": {
+           "mode": "custom-sequential",
+           "colors": {
+            "start": "#56B4E9",
+            "end": "#D55E00"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 4,
+      "width": 7,
+      "height": 7
+     }
+    },
+    {
+     "widget": {
+      "name": "grafo-flujo",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_flujo",
+         "fields": [
+          {
+           "name": "item",
+           "expression": "`item`"
+          },
+          {
+           "name": "consecuente",
+           "expression": "`consecuente`"
+          },
+          {
+           "name": "sum(reclamos)",
+           "expression": "SUM(`reclamos`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 1,
+       "widgetType": "sankey",
+       "frame": {
+        "showTitle": true,
+        "title": "Grafo de asociaciones: ítem → sentido",
+        "showDescription": true,
+        "description": "Ancho = reclamos que comparten el ítem y el sentido (ítems presentes en las reglas)"
+       },
+       "encodings": {
+        "value": {
+         "fieldName": "sum(reclamos)",
+         "displayName": "Reclamos"
+        },
+        "stages": [
+         {
+          "fieldName": "item",
+          "displayName": "Ítem del antecedente"
+         },
+         {
+          "fieldName": "consecuente",
+          "displayName": "Sentido"
+         }
+        ]
+       }
+      }
+     },
+     "position": {
+      "x": 7,
+      "y": 4,
+      "width": 5,
+      "height": 7
+     }
+    },
+    {
+     "widget": {
+      "name": "tabla-reglas",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_reglas",
+         "fields": [
+          {
+           "name": "regla_id",
+           "expression": "`regla_id`"
+          },
+          {
+           "name": "antecedente",
+           "expression": "`antecedente`"
+          },
+          {
+           "name": "consecuente",
+           "expression": "`consecuente`"
+          },
+          {
+           "name": "soporte",
+           "expression": "`soporte`"
+          },
+          {
+           "name": "confianza",
+           "expression": "`confianza`"
+          },
+          {
+           "name": "lift",
+           "expression": "`lift`"
+          },
+          {
+           "name": "reclamos",
+           "expression": "`reclamos`"
+          },
+          {
+           "name": "estabilidad",
+           "expression": "`estabilidad`"
+          },
+          {
+           "name": "anios_estables",
+           "expression": "`anios_estables`"
+          },
+          {
+           "name": "incluye_lima",
+           "expression": "`incluye_lima`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "frame": {
+        "showTitle": true,
+        "title": "Reglas descubiertas (ordenadas por lift)"
+       },
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "regla_id",
+          "displayName": "ID"
+         },
+         {
+          "fieldName": "antecedente",
+          "displayName": "Antecedente (SI…)"
+         },
+         {
+          "fieldName": "consecuente",
+          "displayName": "Consecuente (ENTONCES…)"
+         },
+         {
+          "fieldName": "soporte",
+          "displayName": "Soporte",
+          "format": {
+           "type": "number-percent",
+           "decimalPlaces": {
+            "type": "exact",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "confianza",
+          "displayName": "Confianza",
+          "format": {
+           "type": "number-percent",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 1
+           }
+          }
+         },
+         {
+          "fieldName": "lift",
+          "displayName": "Lift",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "exact",
+            "places": 2
+           }
+          },
+          "style": {
+           "type": "basic",
+           "rules": [
+            {
+             "condition": {
+              "operand": {
+               "type": "data-value",
+               "value": "2.5"
+              },
+              "operator": ">="
+             },
+             "backgroundColor": {
+              "hex": "#F6C6A8"
+             }
+            }
+           ]
+          }
+         },
+         {
+          "fieldName": "reclamos",
+          "displayName": "Reclamos",
+          "format": {
+           "type": "number",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 1
+           }
+          }
+         },
+         {
+          "fieldName": "estabilidad",
+          "displayName": "Estabilidad"
+         },
+         {
+          "fieldName": "anios_estables",
+          "displayName": "Años estables (2023-25)"
+         },
+         {
+          "fieldName": "incluye_lima",
+          "displayName": "Incluye Lima"
+         }
+        ]
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 11,
+      "width": 12,
+      "height": 8
+     }
+    }
+   ]
+  },
+  {
+   "name": "prioridad",
+   "displayName": "Priorización y estabilidad",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "titulo-prioridad",
+      "multilineTextboxSpec": {
+       "lines": [
+        "## Priorización regulatoria y estabilidad\n",
+        "\n",
+        "Dónde se concentran los reclamos fundados (empresa × departamento) y qué reglas se sostienen en el tiempo."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "f-periodo-estab",
+      "queries": [
+       {
+        "name": "f-periodo-estab_ds_estabilidad",
+        "query": {
+         "datasetName": "ds_estabilidad",
+         "fields": [
+          {
+           "name": "periodo",
+           "expression": "`periodo`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-single-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "periodo",
+          "displayName": "Período (estabilidad)",
+          "queryName": "f-periodo-estab_ds_estabilidad"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Período (estabilidad)"
+       },
+       "selection": {
+        "defaultSelection": {
+         "values": {
+          "dataType": "STRING",
+          "values": [
+           {
+            "value": "2023-2026"
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 8,
+      "y": 2,
+      "width": 4,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "nota-prioridad",
+      "multilineTextboxSpec": {
+       "lines": [
+        "Use la página de **filtros globales** para acotar años, empresas o departamentos en el mapa de calor."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 8,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "calor-empresa-depto",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_reclamos",
+         "fields": [
+          {
+           "name": "empresa",
+           "expression": "`empresa`"
+          },
+          {
+           "name": "departamento",
+           "expression": "`departamento`"
+          },
+          {
+           "name": "measure(Tasa de fundados)",
+           "expression": "MEASURE(`Tasa de fundados`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "heatmap",
+       "frame": {
+        "showTitle": true,
+        "title": "Mapa de calor: tasa de fundados por empresa y departamento",
+        "showDescription": true,
+        "description": "Más intenso = mayor proporción de reclamos resueltos a favor del usuario"
+       },
+       "encodings": {
+        "x": {
+         "fieldName": "empresa",
+         "scale": {
+          "type": "categorical"
+         },
+         "axis": {
+          "hideTitle": true
+         }
+        },
+        "y": {
+         "fieldName": "departamento",
+         "scale": {
+          "type": "categorical"
+         },
+         "axis": {
+          "hideTitle": true
+         }
+        },
+        "color": {
+         "fieldName": "measure(Tasa de fundados)",
+         "displayName": "Tasa de fundados",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         },
+         "scale": {
+          "type": "quantitative",
+          "colorRamp": {
+           "mode": "custom-sequential",
+           "colors": {
+            "start": "#F7F7F7",
+            "end": "#D55E00"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 4,
+      "width": 7,
+      "height": 12
+     }
+    },
+    {
+     "widget": {
+      "name": "calor-estabilidad",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_estabilidad",
+         "fields": [
+          {
+           "name": "anio",
+           "expression": "`anio`"
+          },
+          {
+           "name": "regla",
+           "expression": "`regla`"
+          },
+          {
+           "name": "avg(lift)",
+           "expression": "AVG(`lift`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "heatmap",
+       "frame": {
+        "showTitle": true,
+        "title": "Estabilidad: lift por año de las 12 reglas estables más fuertes",
+        "showDescription": true,
+        "description": "Lift > 1,2 = la asociación se mantiene ese año (excluye variantes con Lima y Callao)"
+       },
+       "encodings": {
+        "x": {
+         "fieldName": "anio",
+         "scale": {
+          "type": "categorical"
+         },
+         "axis": {
+          "hideTitle": true
+         }
+        },
+        "y": {
+         "fieldName": "regla",
+         "scale": {
+          "type": "categorical"
+         },
+         "axis": {
+          "hideTitle": true
+         }
+        },
+        "color": {
+         "fieldName": "avg(lift)",
+         "displayName": "Lift",
+         "format": {
+          "type": "number",
+          "decimalPlaces": {
+           "type": "exact",
+           "places": 2
+          }
+         },
+         "scale": {
+          "type": "quantitative",
+          "colorRamp": {
+           "mode": "custom-sequential",
+           "colors": {
+            "start": "#F7F7F7",
+            "end": "#0072B2"
+           }
+          }
+         }
+        },
+        "label": {
+         "show": true
+        }
+       }
+      }
+     },
+     "position": {
+      "x": 7,
+      "y": 4,
+      "width": 5,
+      "height": 12
+     }
+    }
+   ]
+  },
+  {
+   "name": "filtros",
+   "displayName": "Filtros",
+   "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "g-anio",
+      "queries": [
+       {
+        "name": "g-anio_ds_reclamos",
+        "query": {
+         "datasetName": "ds_reclamos",
+         "fields": [
+          {
+           "name": "anio",
+           "expression": "`anio`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "anio",
+          "displayName": "Año",
+          "queryName": "g-anio_ds_reclamos"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Año"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 4,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "g-empresa",
+      "queries": [
+       {
+        "name": "g-empresa_ds_reclamos",
+        "query": {
+         "datasetName": "ds_reclamos",
+         "fields": [
+          {
+           "name": "empresa",
+           "expression": "`empresa`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "empresa",
+          "displayName": "Empresa",
+          "queryName": "g-empresa_ds_reclamos"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Empresa"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 4,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "g-departamento",
+      "queries": [
+       {
+        "name": "g-departamento_ds_reclamos",
+        "query": {
+         "datasetName": "ds_reclamos",
+         "fields": [
+          {
+           "name": "departamento",
+           "expression": "`departamento`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "departamento",
+          "displayName": "Departamento",
+          "queryName": "g-departamento_ds_reclamos"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Departamento"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 4,
+      "width": 4,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "g-servicio",
+      "queries": [
+       {
+        "name": "g-servicio_ds_reclamos",
+        "query": {
+         "datasetName": "ds_reclamos",
+         "fields": [
+          {
+           "name": "servicio",
+           "expression": "`servicio`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "servicio",
+          "displayName": "Servicio",
+          "queryName": "g-servicio_ds_reclamos"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Servicio"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 6,
+      "width": 4,
+      "height": 2
+     }
+    }
+   ]
+  }
+ ],
+ "uiSettings": {
+  "theme": {
+   "canvasBackgroundColor": {
+    "light": "#FAFAF9",
+    "dark": "#1F272D"
+   },
+   "widgetBackgroundColor": {
+    "light": "#FFFFFF",
+    "dark": "#11171C"
+   },
+   "widgetBorderColor": {
+    "light": "#FFFFFF",
+    "dark": "#11171C"
+   },
+   "fontColor": {
+    "light": "#1D2B36",
+    "dark": "#E8ECF0"
+   },
+   "selectionColor": {
+    "light": "#2272B4",
+    "dark": "#8ACAFF"
+   },
+   "visualizationColors": [
+    "#0072B2",
+    "#E69F00",
+    "#009E73",
+    "#CC79A7",
+    "#D55E00",
+    "#56B4E9",
+    "#F0E442",
+    "#999999"
+   ],
+   "widgetHeaderAlignment": "LEFT"
+  }
+ }
+}

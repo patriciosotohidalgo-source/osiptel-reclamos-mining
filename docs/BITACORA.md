@@ -13,7 +13,7 @@ Registro de decisiones, procedimientos y resultados del Trabajo Final. Cada secc
 1. [Decisiones de plataforma](#1-decisiones-de-plataforma) → Informe 2.1
 2. [Capa Bronze: ingesta](#2-capa-bronze-ingesta) → Informe 2.1 y 2.2 (Comprensión de datos)
 3. [Capa Silver: limpieza y homologación](#3-capa-silver-limpieza-y-homologación) → Informe 2.2 (Preparación de datos), OE1
-4. [Capa Gold: base transaccional y modelado](#4-capa-gold-base-transaccional-y-modelado) → Informe 2.2 (Modelado), OE2 y OE3
+4. [Capa Gold: base transaccional y modelado](#4-capa-gold-base-transaccional-y-modelado) → Informe 2.2 (Modelado), 2.3 (Propuesta visual), OE2, OE3 y OE4
 5. [Reproducción](#5-reproducción)
 
 ---
@@ -29,7 +29,7 @@ Registro de decisiones, procedimientos y resultados del Trabajo Final. Cada secc
 | Algoritmo principal | FP-Growth (`pyspark.ml.fpm.FPGrowth`) | Distribuido en Spark y más eficiente que Apriori al no generar candidatos. |
 | Rol de Apriori | Benchmark de rendimiento sobre una muestra (`mlxtend`) | Apriori y FP-Growth son algoritmos exactos: con el mismo soporte producen los mismos itemsets. Su coincidencia valida la implementación, no las reglas; la comparación útil es de tiempo y memoria. Spark no incluye Apriori. |
 | Control de versiones | GitHub + Git folders de Databricks | Los notebooks se escriben en formato fuente (`.py`) y se versionan; cada integrante sincroniza desde su Git folder. Los datos crudos no se versionan. |
-| Visualización | Power BI (conector nativo de Databricks) | Previsto en el informe parcial. Alternativa: AI/BI Dashboards de Databricks. |
+| Visualización | AI/BI Dashboards de Databricks | Conexión directa a las tablas Gold, incluido en la Free Edition y definido como código (versionable). Reemplaza a Power BI, previsto en el parcial: Power BI Desktop solo corre en Windows y obligaba a salir de la plataforma. |
 
 **Costo estimado:** US$ 0 (Free Edition).
 
@@ -225,11 +225,42 @@ Patrón general: los reclamos por **calidad e idoneidad en la prestación del se
 - Muchas reglas son variantes cercanas (con y sin `departamento=LIMA Y CALLAO`), porque Lima concentra el 63 % de los reclamos.
 - La categoría `servicio=Otros servicios` aparece en reglas del histórico y tiene poco valor interpretativo.
 
+### 4.4 Dashboard (OE4)
+
+**Notebook de datos:** `notebooks/05_gold_dashboard.py` → `gold_dash_reclamos`, `gold_dash_reglas`, `gold_dash_reglas_anio`, `gold_dash_flujo`
+**Definición:** `dashboard/build_dashboard.py` genera `dashboard/dashboard.json` (AI/BI Dashboard como código)
+**Dashboard publicado:** "OSIPTEL · Reclamos y reglas de asociación" (`/sql/dashboardsv3/01f1f5dbcbc41ee78b7b16f917379f6b/published`)
+
+**KPI principal: tasa de fundados** = reclamos fundados o parcialmente fundados / reclamos resueltos. Mide la proporción de reclamos resueltos a favor del usuario y orienta la priorización de la supervisión.
+
+| Página | Vistas | Problema que atiende |
+|---|---|---|
+| Resumen ejecutivo | KPIs (reclamos resueltos, tasa de fundados, reglas estables, % de reglas estables); reclamos por mes y sentido; tasa de fundados por empresa; reclamos por materia; tasa de fundados por año | Falta de una visión consolidada del comportamiento de los reclamos |
+| Reglas de asociación | Dispersión soporte vs confianza coloreada por lift; grafo de asociaciones (Sankey ítem → sentido); tabla de reglas | Patrones multivariables no visibles en los reportes tradicionales |
+| Priorización y estabilidad | Mapa de calor empresa × departamento de la tasa de fundados; mapa de calor del lift por año de las 12 reglas estables más fuertes | Priorización de acciones de supervisión y fiscalización |
+| Filtros (globales) | Año, empresa, departamento, servicio | Exploración por segmento |
+
+**Decisión sobre el grafo:** AI/BI no tiene gráfico de red nativo. El grafo de asociaciones se representa como un Sankey bipartito ítem → sentido de la resolución, donde el ancho es el número de reclamos que comparten el ítem y el sentido.
+
+**Hallazgos visibles en el dashboard:**
+
+| Empresa | Reclamos | Tasa de fundados |
+|---|---|---|
+| INTEGRATEL | 13,2 M | 44,4 % |
+| AMÉRICA MÓVIL | 4,5 M | 5,8 % |
+| ENTEL | 1,6 M | 34,4 % |
+| VIETTEL | 0,5 M | 15,6 % |
+| TELEFÓNICA MULTIMEDIA | 0,15 M | 75,1 % |
+| OTRAS OPERADORAS | 0,4 M | 75,0 % |
+
+La tasa de fundados varía entre 26 % (2023) y 44 % (2022) según el año.
+
 ## 5. Reproducción
 
 1. Subir el Excel al Volume: `databricks fs cp "10.2 RECLAMOS RESUELTOS.xlsx" dbfs:/Volumes/workspace/osiptel/raw/10.2_reclamos_resueltos.xlsx`
-2. Ejecutar los notebooks en orden sobre cómputo serverless: `01_bronze_ingesta` → `02_silver_limpieza` → `03_gold_transacciones` → `04_gold_modelado`.
-3. Cada notebook valida su propia conciliación y falla si no se cumple.
+2. Ejecutar los notebooks en orden sobre cómputo serverless: `01_bronze_ingesta` → `02_silver_limpieza` → `03_gold_transacciones` → `04_gold_modelado` → `05_gold_dashboard`.
+3. Desplegar el dashboard: `python dashboard/build_dashboard.py > dashboard/dashboard.json` y `databricks lakeview update <ID> --dataset-catalog workspace --dataset-schema osiptel --serialized-dashboard "$(cat dashboard/dashboard.json)"`, luego `databricks lakeview publish`.
+4. Cada notebook valida su propia conciliación y falla si no se cumple.
 
 ---
 
@@ -242,3 +273,4 @@ Patrón general: los reclamos por **calidad e idoneidad en la prestación del se
 | 2026-12-11 | Capa Silver (`02_silver_limpieza`) |
 | 2026-12-11 | Base transaccional ponderada (`03_gold_transacciones`) |
 | 2026-12-11 | Modelado FP-Growth ponderado y evaluación (`04_gold_modelado`) |
+| 2026-12-11 | Tablas de dashboard (`05_gold_dashboard`) y AI/BI Dashboard publicado |
