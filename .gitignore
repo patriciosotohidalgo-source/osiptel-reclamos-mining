@@ -1,0 +1,15 @@
+# Raw data (lives in a Databricks Unity Catalog Volume, too large for git)
+Datasets-PUNKU-OSIPTEL/
+*.xlsx
+*.parquet
+~$*
+
+# Python / OS
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.DS_Store
+
+# Databricks local config
+.databricks/

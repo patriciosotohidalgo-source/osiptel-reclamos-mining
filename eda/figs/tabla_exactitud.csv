@@ -1,0 +1,7 @@
+Dataset,Variable,Mínimo,Mediana,Máximo,Negativos,Outliers IQR (%)
+Líneas móviles,lineas,0.0,19984.5,8080444.0,0,5.3
+Conexiones de internet fijo,conexiones,0.0,15.0,1245822.0,0,13.8
+Portabilidad móvil,lineas,1.0,1402.0,115446.0,0,4.2
+Reclamos presentados (1.ª instancia),n_de_reclamos_presentados,1.0,2.0,71299.0,0,10.5
+Ingresos consolidados,ingreso_s,0.1224,1335179.0,7396244000.0,0,13.9
+Inversiones,inversiones_s,10.0,661577.452,2567752820.3599997,0,14.4

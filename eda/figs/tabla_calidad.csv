@@ -1,0 +1,13 @@
+Dataset,Filas,Variables,Nulos (%) total,Variable con más nulos,Filas duplicadas,Desde,Hasta
+Líneas móviles,70486,5,0.1,departamento (0.5%),0,1994-12,2026-06
+Altas móviles,988,6,0.0,empresa (0.0%),0,2014,2026
+Bajas móviles,1011,6,0.0,empresa (0.0%),0,2014,2026
+Conexiones de internet fijo,145571,7,1.31,rango_velocidad_de_bajada_nominal (9.0%),2486,1999-12,2026-06
+Conexiones de TV de paga,52640,5,4.84,medio_de_acceso (24.1%),8,1994-12,2026-06
+Líneas fijas de abonado,53591,5,4.94,medio_de_acceso (24.5%),21,1991-12,2026-06
+Portabilidad móvil,8073,6,0.0,cedente (0.0%),0,2014-07,2026-08
+Reclamos presentados (1.ª instancia),259081,7,0.0,empresa_operadora (0.0%),10385,2016-01,2026-06
+Apelaciones,71844,7,0.0,empresa_operadora (0.0%),2215,2016-01,2026-06
+Expedientes resueltos TRASU (2.ª instancia),1012182,6,0.0,nro_expediente (0.0%),0,2017-01,2026-06
+Ingresos consolidados,3827,4,2.01,linea_de_negocio (8.0%),0,1994,2025
+Inversiones,1268,3,0.0,empresa (0.0%),0,2000,2025
