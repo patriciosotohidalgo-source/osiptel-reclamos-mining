@@ -5,6 +5,11 @@ Usage: python build_ipynb.py [output_dir]
 For each notebooks/0N_*.py it writes 0N_*.ipynb next to it (or in output_dir). Databricks cells are kept as is:
 markdown stays markdown, code stays code, %pip stays a %pip cell. Before every code cell an explanatory markdown
 cell is inserted, and a short header says which phase it is and what it needs to run.
+
+Differences with the .py sources, needed for an interactive run whose outputs are exported:
+- dbutils.notebook.exit(...) is dropped. Databricks discards the outputs of the cell that calls it, so the
+  exported .ipynb would lose the printed summary with the OE indicators. The .py sources keep it for Jobs.
+- 01 gets a %sql setup cell that creates the schema and the volume, so it runs on a fresh workspace.
 """
 import json
 import re
@@ -24,8 +29,8 @@ Fase {n} de 5 del pipeline sobre el dataset 10.2 de OSIPTEL, en Databricks con a
 Todas las escrituras usan `mode("overwrite")`, así que se puede reejecutar sin duplicar datos."""
 
 REQUIREMENTS = {
-    "01_bronze_ingesta.py": "el esquema `workspace.osiptel`, el volumen `raw` y el archivo "
-                            "`/Volumes/workspace/osiptel/raw/10.2_reclamos_resueltos.xlsx`.",
+    "01_bronze_ingesta.py": "el archivo `10.2_reclamos_resueltos.xlsx` subido al volumen "
+                            "`/Volumes/workspace/osiptel/raw/` (la celda de preparación crea el esquema y el volumen).",
     "02_silver_limpieza.py": "haber ejecutado `01_bronze_ingesta` (tabla `bronze_reclamos_resueltos`).",
     "03_gold_transacciones.py": "haber ejecutado `02_silver_limpieza` (tabla `silver_reclamos_resueltos`).",
     "04_gold_modelado.py": "haber ejecutado `03_gold_transacciones` (tabla `gold_transacciones`).",
@@ -42,8 +47,13 @@ Christian Borgelt. Admite transacciones con peso, que es lo que permite minar lo
 Va al inicio porque `%pip` reinicia Python.""",
 }
 
-EXIT_NOTE = """**Salida del notebook.** La última línea, `dbutils.notebook.exit(...)`, devuelve el resumen a quien
-ejecutó el notebook (por ejemplo, un Job), para poder encadenar las fases y revisar sus indicadores."""
+SETUP_SQL = """CREATE SCHEMA IF NOT EXISTS workspace.osiptel;
+CREATE VOLUME IF NOT EXISTS workspace.osiptel.raw;"""
+
+SETUP_SQL_EXPLAIN = """**Preparación del espacio de trabajo.** Crea el esquema `workspace.osiptel`, donde quedan todas las tablas,
+y el volumen `raw`, donde va el Excel de origen. `IF NOT EXISTS` hace que no falle si ya existen. Después de
+ejecutar esta celda, hay que subir `10.2_reclamos_resueltos.xlsx` al volumen (Catalog → workspace → osiptel → raw →
+Upload to this volume) antes de seguir."""
 
 # One explanation per code cell, in source order (the %pip cells are not counted).
 EXPLAIN = {
@@ -206,10 +216,14 @@ def build(name, out_dir):
         elif kind == "pip":
             cells.append(cell("markdown", PIP_EXPLAIN[name]))
             cells.append(cell("code", src))
+            if name == "01_bronze_ingesta.py":
+                cells.append(cell("markdown", SETUP_SQL_EXPLAIN))
+                cells.append(cell("code", "%sql\n" + SETUP_SQL))
         else:
             text = next(explanations)
-            if "dbutils.notebook.exit(" in src:
-                text += "\n\n" + EXIT_NOTE
+            src = re.sub(r"\n?dbutils\.notebook\.exit\(.*\)\s*$", "", src)
+            if "dbutils.notebook.exit" in src:
+                raise ValueError(f"{name}: dbutils.notebook.exit left in a code cell")
             cells.append(cell("markdown", text))
             cells.append(cell("code", src))
     left = list(explanations)
