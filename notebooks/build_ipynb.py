@@ -1,12 +1,10 @@
-"""Build one explained Jupyter notebook from the five Databricks source notebooks.
+"""Build one explained Jupyter notebook per Databricks source notebook.
 
-Usage: python build_ipynb.py [output.ipynb]
+Usage: python build_ipynb.py [output_dir]
 
-Each Databricks cell is kept as is (markdown cells stay markdown, code stays code). Before every code cell an
-explanatory markdown cell is inserted. Changes needed to run the five phases in a single notebook:
-- the two %pip installs move to the first code cell (%pip restarts Python, so it must run before anything else);
-- dbutils.notebook.exit(...) is removed, because in one notebook it would stop the run after phase 1
-  (each phase already prints its summary just before).
+For each notebooks/0N_*.py it writes 0N_*.ipynb next to it (or in output_dir). Databricks cells are kept as is:
+markdown stays markdown, code stays code, %pip stays a %pip cell. Before every code cell an explanatory markdown
+cell is inserted, and a short header says which phase it is and what it needs to run.
 """
 import json
 import re
@@ -17,40 +15,35 @@ HERE = Path(__file__).parent
 SOURCES = ["01_bronze_ingesta.py", "02_silver_limpieza.py", "03_gold_transacciones.py",
            "04_gold_modelado.py", "05_gold_dashboard.py"]
 
-INTRO = """# Trabajo Final · Grupo 4 — Pipeline completo explicado
+HEADER = """**Trabajo Final · Grupo 4 — 1FIS0299 Data Mining & Big Data (UPC)**
+Fase {n} de 5 del pipeline sobre el dataset 10.2 de OSIPTEL, en Databricks con arquitectura Medallion
+(`workspace.osiptel`). Antes de cada celda de código hay una explicación de qué hace y por qué.
 
-**Curso:** 1FIS0299 Data Mining & Big Data (UPC)
-**Proyecto:** solución de Data Mining y Big Data basada en reglas de asociación para fortalecer la supervisión y la
-fiscalización regulatoria de OSIPTEL, a partir del dataset 10.2 *Reclamos resueltos en primera instancia* (portal Punku).
+**Requisito previo:** {req}
+**Cómo ejecutarlo:** importar en Databricks (Workspace → Import), elegir cómputo *Serverless* y usar *Run all*.
+Todas las escrituras usan `mode("overwrite")`, así que se puede reejecutar sin duplicar datos."""
 
-Este notebook reúne, en orden, las cinco fases del pipeline construido en **Databricks Free Edition** sobre una
-**arquitectura Medallion** (Bronze → Silver → Gold) con tablas Delta en Unity Catalog (`workspace.osiptel`).
-Antes de cada celda de código hay una explicación de **qué hace** y **por qué**.
+REQUIREMENTS = {
+    "01_bronze_ingesta.py": "el esquema `workspace.osiptel`, el volumen `raw` y el archivo "
+                            "`/Volumes/workspace/osiptel/raw/10.2_reclamos_resueltos.xlsx`.",
+    "02_silver_limpieza.py": "haber ejecutado `01_bronze_ingesta` (tabla `bronze_reclamos_resueltos`).",
+    "03_gold_transacciones.py": "haber ejecutado `02_silver_limpieza` (tabla `silver_reclamos_resueltos`).",
+    "04_gold_modelado.py": "haber ejecutado `03_gold_transacciones` (tabla `gold_transacciones`).",
+    "05_gold_dashboard.py": "haber ejecutado `02_silver_limpieza` y `04_gold_modelado` "
+                            "(tablas Silver, `gold_reglas`, `gold_reglas_por_anio` y `gold_itemsets_frecuentes`).",
+}
 
-| Fase | Capa | Objetivo específico | Resultado principal |
-|---|---|---|---|
-| 1. Ingesta | Bronze | — | 811 163 filas y 20 660 031 reclamos, conciliados con el archivo de origen |
-| 2. Limpieza y homologación | Silver | OE1 | 667 877 filas, 100 % de registros válidos y 0 variantes duplicadas |
-| 3. Base transaccional ponderada | Gold | OE2 | 148 707 transacciones, 225 ítems y 100 % de reclamos conciliados |
-| 4. Modelado y evaluación | Gold | OE3 | 2023-2026: 131 reglas, 120 estables (91,6 %); FP-Growth = Apriori |
-| 5. Tablas del dashboard | Gold | OE4 | 4 tablas de consumo para el AI/BI Dashboard |
+PIP_EXPLAIN = {
+    "01_bronze_ingesta.py": """**Instalación de librerías.** `python-calamine` es un lector de Excel escrito en Rust, unas 40 veces
+más rápido que `openpyxl` con un archivo de 811 mil filas. Va en la primera celda porque `%pip` reinicia Python y
+borraría cualquier variable creada antes.""",
+    "04_gold_modelado.py": """**Instalación de librerías.** `pyfim` es la implementación de referencia de FP-Growth y Apriori de
+Christian Borgelt. Admite transacciones con peso, que es lo que permite minar los 20,6 M de reclamos sin expandirlos.
+Va al inicio porque `%pip` reinicia Python.""",
+}
 
-**Cómo ejecutarlo:** importarlo en Databricks (Workspace → Import) y usar *Run all* con cómputo serverless. Requiere el
-archivo `10.2_reclamos_resueltos.xlsx` en el volumen `/Volumes/workspace/osiptel/raw/`. Cada fase vuelve a leer
-sus datos de las tablas Delta, y todas las escrituras usan `mode("overwrite")`, así que se puede reejecutar
-completo sin duplicar datos.
-
-> En el proyecto, cada fase es un notebook independiente (`notebooks/01…05_*.py`) que se ejecuta como tarea. Aquí se
-> unieron solo para facilitar la lectura; el código es el mismo."""
-
-SETUP_EXPLAIN = """### Instalación de librerías
-- `python-calamine`: lector de Excel escrito en Rust, unas 40 veces más rápido que `openpyxl` con un archivo de 811 mil
-  filas (fase 1).
-- `pyfim`: implementación de referencia de FP-Growth y Apriori de Christian Borgelt; admite transacciones con peso
-  (fase 4).
-
-Se instalan al inicio porque `%pip` reinicia el intérprete de Python: si se ejecutara a mitad del notebook, borraría
-las variables ya creadas."""
+EXIT_NOTE = """**Salida del notebook.** La última línea, `dbutils.notebook.exit(...)`, devuelve el resumen a quien
+ejecutó el notebook (por ejemplo, un Job), para poder encadenar las fases y revisar sus indicadores."""
 
 # One explanation per code cell, in source order (the %pip cells are not counted).
 EXPLAIN = {
@@ -200,36 +193,43 @@ def cell(kind, src):
     return c
 
 
-def main():
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "TF_Grupo4_pipeline_explicado.ipynb"
-    cells, pips = [cell("markdown", INTRO)], []
-    body = []
-    for name in SOURCES:
-        explanations = iter(EXPLAIN[name])
-        body.append(cell("markdown", "---"))
-        for kind, src in split_cells((HERE / name).read_text(encoding="utf-8")):
-            if kind == "pip":
-                pips.append(src)
-            elif kind == "markdown":
-                body.append(cell("markdown", src))
-            else:
-                src = re.sub(r"\n?dbutils\.notebook\.exit\(.*\)\s*$", "", src)
-                body.append(cell("markdown", next(explanations)))
-                body.append(cell("code", src))
-        left = list(explanations)
-        if left:
-            raise ValueError(f"{name}: {len(left)} explanations without a code cell")
-    # A single %pip line: Databricks accepts only one %pip command per cell
-    packages = " ".join(re.sub(r"^%pip install\s+|\s+-q$", "", p) for p in pips)
-    cells += [cell("markdown", SETUP_EXPLAIN), cell("code", f"%pip install {packages} -q")] + body
-    nb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
-                                       "language_info": {"name": "python"}},
+def build(name, out_dir):
+    explanations = iter(EXPLAIN[name])
+    cells, header_done = [], False
+    for kind, src in split_cells((HERE / name).read_text(encoding="utf-8")):
+        if kind == "markdown":
+            cells.append(cell("markdown", src))
+            if not header_done:  # phase header right after the notebook title cell
+                n = int(name[:2])
+                cells.append(cell("markdown", HEADER.format(n=n, req=REQUIREMENTS[name])))
+                header_done = True
+        elif kind == "pip":
+            cells.append(cell("markdown", PIP_EXPLAIN[name]))
+            cells.append(cell("code", src))
+        else:
+            text = next(explanations)
+            if "dbutils.notebook.exit(" in src:
+                text += "\n\n" + EXIT_NOTE
+            cells.append(cell("markdown", text))
+            cells.append(cell("code", src))
+    left = list(explanations)
+    if left:
+        raise ValueError(f"{name}: {len(left)} explanations without a code cell")
+    nb = {"cells": cells,
+          "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+                       "language_info": {"name": "python"}},
           "nbformat": 4, "nbformat_minor": 5}
-    for k, c in enumerate(nb["cells"]):
+    for k, c in enumerate(cells):
         c["id"] = f"cell-{k:03d}"
+    out = out_dir / name.replace(".py", ".ipynb")
     out.write_text(json.dumps(nb, ensure_ascii=False, indent=1), encoding="utf-8")
-    code = sum(c["cell_type"] == "code" for c in cells)
-    print(f"ok {out.name}: {len(cells)} cells ({code} code)")
+    print(f"ok {out.name}: {len(cells)} cells ({sum(c['cell_type'] == 'code' for c in cells)} code)")
+
+
+def main():
+    out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE
+    for name in SOURCES:
+        build(name, out_dir)
 
 
 if __name__ == "__main__":
