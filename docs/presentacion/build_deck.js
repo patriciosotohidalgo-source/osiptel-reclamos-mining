@@ -372,13 +372,27 @@ txt(s, "AI/BI Dashboards de Databricks · definido como código · filtros de a�
 s.addNotes("El dashboard tiene tres páginas, cada una responde una pregunta del supervisor. Está definido como "
   + "código, así que se versiona y se regenera igual. Paleta apta para daltonismo y colores fijos por sentido.");
 
-s = content("Demo: el dashboard publicado", "2.3 Propuesta de valor visual");
-s.addShape(pres.shapes.RECTANGLE, { x: 0.75, y: 1.05, w: 8.5, h: 3.95, fill: { color: "F2F2F2" },
-  line: { color: "A6A6A6", dashType: "dash" }, objectName: "screenshot placeholder" });
-txt(s, "[Insertar captura del dashboard o hacer la demo en vivo]", { x: 0.75, y: 2.75, w: 8.5, h: 0.5,
-  fontSize: 16, color: C.accent4, align: "center" });
-s.addNotes("Demo en vivo o captura: mostrar el resumen, filtrar una empresa, abrir la tabla de reglas con el período "
-  + "2023-2026 y terminar en el mapa de calor de priorización.");
+const DASH = [
+  ["Resumen ejecutivo: estado general y tasa de fundados", "dash_resumen.png", 2400, 1026,
+   "Página 1. KPI arriba; luego reclamos por mes y sentido, tasa de fundados por empresa, por materia y por año. "
+   + "Señalar que el volumen cae desde 2023 y la disparidad entre operadoras."],
+  ["Reglas de asociación: qué predice “Fundado”", "dash_reglas.png", 2400, 1225,
+   "Página 2. La dispersión separa reglas frecuentes y confiables; el color es el lift. El grafo muestra qué ítems "
+   + "alimentan cada sentido. La tabla, ordenada por lift, es la lista de hipótesis de fiscalización."],
+  ["Priorización y estabilidad: dónde actuar y en qué confiar", "dash_priorizacion.png", 2400, 1059,
+   "Página 3. Mapa de calor empresa × departamento: las celdas más intensas son candidatas a supervisión focalizada. "
+   + "A la derecha, el lift año a año: las reglas que se sostienen son focos recurrentes, no coyunturales. "
+   + "2026 es un año incompleto (hasta junio), por eso algunos lifts bajan."],
+];
+DASH.forEach(([title, file, wpx, hpx, notes]) => {
+  const sl = content(title, "2.3 Propuesta de valor visual");
+  const maxW = 9.2, maxH = 4.15;
+  let w = maxW, h = maxW * hpx / wpx;
+  if (h > maxH) { h = maxH; w = maxH * wpx / hpx; }
+  sl.addImage({ path: path.join(FIG, file), x: (10 - w) / 2, y: 0.98, w, h,
+    altText: `Captura del dashboard: ${title}` });
+  sl.addNotes(notes);
+});
 
 s = content("Hallazgo: gran disparidad entre operadoras", "2.3 Propuesta de valor visual");
 const emp = [["AMÉRICA MÓVIL", 5.79], ["VIETTEL", 15.63], ["ENTEL", 34.38], ["INTEGRATEL", 44.37], ["DIRECTV", 46.7],

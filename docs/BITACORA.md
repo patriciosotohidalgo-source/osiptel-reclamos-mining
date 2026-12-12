@@ -420,7 +420,7 @@ En lenguaje de negocio:
 - **Capítulos 3 y 4:** seis conclusiones y seis recomendaciones.
 - **Referencias nuevas:** Borgelt (2012) y Databricks (2026a, 2026b, 2026c).
 - La portada pasa a "Trabajo final" con fecha 11 de diciembre de 2026. Word actualiza el índice y las listas de tablas y figuras al abrir el archivo.
-- **Pendiente manual:** pegar las capturas de las tres páginas del dashboard en las Figuras 13 a 15, marcadas en amarillo.
+- **Capturas del dashboard:** las Figuras 13 a 15 usan `docs/figures/dash_resumen.png`, `dash_reglas.png` y `dash_priorizacion.png`.
 - **Diferencias con el parcial, explicadas en el texto:** se usa AI/BI en lugar de Power BI, y los sentidos compuestos (0,33 %) se descomponen en lugar de excluirse.
 
 **Ajustes tras la corrección del parcial (2026-12-12).** El profesor reorientó el capítulo 1 al valor regulatorio: "fortalecer la supervisión, fiscalización y toma de decisiones regulatorias", "focos recurrentes de conflictividad" y "acciones preventivas". También cambiaron el título, el problema general, PE1 a PE4, OE1 a OE4 y la Tabla 4. El capítulo 2 se alineó con esos cambios:
@@ -439,10 +439,10 @@ En lenguaje de negocio:
 
 **Archivo:** `docs/presentacion/Presentacion_Final_Grupo4.pptx` · **Generador:** `docs/presentacion/build_deck.js` (pptxgenjs)
 
-- 21 diapositivas con la paleta y la tipografía del parcial (azul 1F3864, naranja E46C0A, Calibri), organizadas por secciones: introducción, 2.1, 2.2, 2.3 y cierre.
+- 23 diapositivas con la paleta y la tipografía del parcial (azul 1F3864, naranja E46C0A, Calibri), organizadas por secciones: introducción, 2.1, 2.2, 2.3 y cierre.
 - Cada diapositiva tiene notas del expositor.
 - Gráficos nativos con datos reales de las tablas Gold: % de reglas estables por período y tasa de fundados por empresa.
-- **Pendiente manual:** la diapositiva 18 reserva un espacio para la captura del dashboard o para la demo en vivo.
+- Las diapositivas 18 a 20 muestran una captura de cada página del dashboard (23 diapositivas en total).
 
 ---
 
@@ -459,3 +459,4 @@ En lenguaje de negocio:
 | 2026-12-11 | Dashboard revisado visualmente: orden de barras por valor y grafo limitado a 10 ítems |
 | 2026-12-11 | Informe final (capítulos 2 a 4) y presentación final |
 | 2026-12-12 | Informe y presentación alineados con el parcial corregido por el profesor |
+| 2026-12-12 | Capturas del dashboard en el informe (Figuras 13 a 15) y en la presentación (diapositivas 18 a 20) |

@@ -414,22 +414,22 @@ def chapter_2():
                   "sentido de resolución. Incluye filtros globales de año, empresa, departamento y servicio, y se "
                   "organiza en tres páginas (Figuras 13 a 15)."))
     pages = [
-        ("Página “Resumen ejecutivo” del dashboard",
+        ("Página “Resumen ejecutivo” del dashboard", "dash_resumen.png",
          "La página Resumen ejecutivo responde a la pregunta de cómo evolucionan los reclamos y dónde se concentran "
          "los fundados. Incluye cuatro KPI, los reclamos por mes y sentido, la tasa de fundados por empresa, los "
          "reclamos por materia y la tasa de fundados por año."),
-        ("Página “Reglas de asociación” del dashboard",
+        ("Página “Reglas de asociación” del dashboard", "dash_reglas.png",
          "La página Reglas de asociación presenta la dispersión de reglas (soporte frente a confianza, con el lift "
          "como color), el grafo de asociaciones entre los diez ítems con más reclamos y el sentido de la resolución, "
          "y la tabla de reglas ordenada por lift. El período 2023-2026 aparece seleccionado por defecto por ser el "
          "más estable y el único que incluye el medio de presentación."),
-        ("Página “Priorización y estabilidad” del dashboard",
+        ("Página “Priorización y estabilidad” del dashboard", "dash_priorizacion.png",
          "La página Priorización y estabilidad muestra el mapa de calor de la tasa de fundados por empresa y "
          "departamento, y el lift por año de las doce reglas estables más fuertes."),
     ]
-    for title, text in pages:
+    for title, fig, text in pages:
         c.append(caption("Figura", title))
-        c.append(placeholder(f"[Insertar captura: {title}]"))
+        c.append(image(FIGURES / fig))
         c.append(note("Elaboración propia en Databricks AI/BI Dashboards."))
         c.append(para(text))
 
