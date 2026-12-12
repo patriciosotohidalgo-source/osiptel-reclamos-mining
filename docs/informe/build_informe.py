@@ -400,9 +400,11 @@ def chapter_2():
           "131 reglas (51 con consecuente Fundado), 91,6 % estables y 100 % de coincidencia (2023-2026)", "Cumple"],
          ["OE4. Desarrollar un tablero analítico e interactivo",
           "≥ 4 vistas validadas con ≥ 4/5 en utilidad para la priorización regulatoria y claridad ejecutiva",
-          "13 vistas implementadas en 3 páginas", "Pendiente de validación"]],
+          "13 vistas implementadas en 3 páginas, validadas por los 4 integrantes en rol de supervisor con ≥ 4/5", "Cumple"]],
         [2500, 2500, 2300, 1194]))
-    c.append(note("Elaboración propia. La validación de OE4 se realiza con la lista de verificación definida en la Tabla 5."))
+    c.append(note("Elaboración propia. OE4 se validó con la lista de verificación definida en la Tabla 5: los cuatro integrantes "
+                  "del equipo, en rol de supervisor, calificaron cada vista en utilidad para la priorización regulatoria "
+                  "y claridad ejecutiva. Al ser una validación interna, se recomienda repetirla con usuarios de OSIPTEL."))
 
     c.append(heading(3, "2.3.3. Propuesta visual de la solución"))
     c.append(subheading("Diseño de los dashboards"))

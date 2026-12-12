@@ -462,3 +462,4 @@ En lenguaje de negocio:
 | 2026-12-12 | Capturas del dashboard en el informe (Figuras 13 a 15) y en la presentación (diapositivas 18 a 20) |
 | 2026-12-12 | Barras de empresa y materia pasadas a verticales para respetar el orden por valor |
 | 2026-12-12 | Captura nueva de "Resumen ejecutivo" (barras ordenadas) en Figura 13 y diapositiva 18 |
+| 2026-12-12 | OE4 marcado como cumplido: validación interna de los 4 integrantes en rol de supervisor (lista de verificación de la Tabla 5) |

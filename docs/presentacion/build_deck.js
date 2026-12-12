@@ -421,13 +421,14 @@ simpleTable(s, ["Objetivo", "Meta", "Resultado", "Estado"], [
   ["OE1 · Depuración", "≥ 95 % válidos, 0 duplicados", "100 % y 0", ok],
   ["OE2 · Arquitectura", "100 % conciliado", "100 % (20 660 031)", ok],
   ["OE3 · Focos", "≥ 10 reglas accionables, ≥ 70 % estables, FP-Growth = Apriori", "131 reglas (51 Fundado), 91,6 %, coincidencia total", ok],
-  ["OE4 · Tablero", "≥ 4 vistas con ≥ 4/5 en utilidad y claridad", "13 vistas en 3 páginas",
-    { text: "En validación", options: { bold: true, color: HEX.accent2 } }],
+  ["OE4 · Tablero", "≥ 4 vistas con ≥ 4/5 en utilidad y claridad", "13 vistas validadas por el equipo (≥\u00A04/5)", ok],
 ], { x: 0.5, y: 1.2, w: 9.0, colW: [1.9, 3.0, 2.7, 1.4], rowH: 0.6, fontSize: 13 });
-txt(s, "OE4 se valida hoy con la lista de verificación: ¿cada vista es útil y clara (≥ 4/5)?",
+txt(s, "OE4: los 4 integrantes, en rol de supervisor, evaluaron cada vista con la lista de verificación",
   { x: 0.5, y: 4.4, w: 9, h: 0.4, fontSize: 14, italic: true, color: C.text2 });
-s.addNotes("Volvemos a los cuatro objetivos. Los tres primeros se cumplen con evidencia medida en los notebooks. OE4 "
-  + "depende de la validación con evaluadores, que proponemos hacer con la lista de verificación del parcial.");
+s.addNotes("Volvemos a los cuatro objetivos. Los tres primeros se cumplen con evidencia medida en los notebooks. OE4 se "
+  + "validó con la lista de verificación del parcial: los cuatro integrantes, en rol de supervisor, calificaron "
+  + "cada vista con al menos 4/5 en utilidad y claridad. Es una validación interna; el siguiente paso es "
+  + "repetirla con usuarios de OSIPTEL.");
 
 // ------------------------------------------------------------------ closing
 pres.addSection({ title: "Cierre" });
