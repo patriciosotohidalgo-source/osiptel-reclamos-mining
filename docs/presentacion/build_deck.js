@@ -373,7 +373,7 @@ s.addNotes("El dashboard tiene tres páginas, cada una responde una pregunta del
   + "código, así que se versiona y se regenera igual. Paleta apta para daltonismo y colores fijos por sentido.");
 
 const DASH = [
-  ["Resumen ejecutivo: estado general y tasa de fundados", "dash_resumen.png", 2400, 1026,
+  ["Resumen ejecutivo: estado general y tasa de fundados", "dash_resumen.png", 2400, 1106,
    "Página 1. KPI arriba; luego reclamos por mes y sentido, tasa de fundados por empresa, por materia y por año. "
    + "Señalar que el volumen cae desde 2023 y la disparidad entre operadoras."],
   ["Reglas de asociación: qué predice “Fundado”", "dash_reglas.png", 2400, 1225,
