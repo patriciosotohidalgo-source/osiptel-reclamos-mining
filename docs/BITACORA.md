@@ -16,6 +16,7 @@ Registro de decisiones, procedimientos y resultados del Trabajo Final. Cada secc
 4. [Capa Gold: base transaccional y modelado](#4-capa-gold-base-transaccional-y-modelado) → Informe 2.2 (Modelado), OE2 y OE3
 5. [Propuesta de valor visual: dashboard](#5-propuesta-de-valor-visual-dashboard-oe4) → Informe 2.3, OE4
 6. [Reproducción](#6-reproducción)
+7. [Entregables: informe y presentación](#7-entregables-informe-y-presentación)
 
 ---
 
@@ -407,6 +408,32 @@ En lenguaje de negocio:
 3. Desplegar el dashboard: `python dashboard/build_dashboard.py > dashboard/dashboard.json` y `databricks lakeview update <ID> --dataset-catalog workspace --dataset-schema osiptel --serialized-dashboard "$(cat dashboard/dashboard.json)"`, luego `databricks lakeview publish`.
 4. Cada notebook valida su propia conciliación y falla si no se cumple.
 
+
+## 7. Entregables: informe y presentación
+
+### Informe final (Word)
+
+**Archivo:** `docs/informe/Informe Final Grupo 4.docx` · **Generador:** `docs/informe/build_informe.py`
+
+- Se parte del informe parcial (`TP1/Informe Parcial Grupo 4.docx`) y se agregan los capítulos 2 a 4 antes de las referencias, reutilizando sus estilos APA 7: párrafo APA7, títulos, leyendas con numeración automática, notas y tabla APA7.
+- **Capítulo 2:** 2.1 estrategia de datos (Tablas 7 y 8, Figura 11 de arquitectura); 2.2 las seis fases de CRISP-DM (Tablas 9 a 11); 2.3 proceso To-Be (Figura 12, Tabla 12), KPI (Tablas 13 y 14) y dashboards (Figuras 13 a 15, Tabla 15).
+- **Capítulos 3 y 4:** seis conclusiones y seis recomendaciones.
+- **Referencias nuevas:** Borgelt (2012) y Databricks (2026a, 2026b, 2026c).
+- La portada pasa a "Trabajo final" con fecha 11 de diciembre de 2026. Word actualiza el índice y las listas de tablas y figuras al abrir el archivo.
+- **Pendiente manual:** pegar las capturas de las tres páginas del dashboard en las Figuras 13 a 15, marcadas en amarillo.
+- **Diferencias con el parcial, explicadas en el texto:** se usa AI/BI en lugar de Power BI, y los sentidos compuestos (0,33 %) se descomponen en lugar de excluirse.
+
+**Diagramas:** `docs/figures/make_figures.py` genera `fig_arquitectura.png` y `fig_to_be.png` (matplotlib).
+
+### Presentación (PowerPoint)
+
+**Archivo:** `docs/presentacion/Presentacion_Final_Grupo4.pptx` · **Generador:** `docs/presentacion/build_deck.js` (pptxgenjs)
+
+- 21 diapositivas con la paleta y la tipografía del parcial (azul 1F3864, naranja E46C0A, Calibri), organizadas por secciones: introducción, 2.1, 2.2, 2.3 y cierre.
+- Cada diapositiva tiene notas del expositor.
+- Gráficos nativos con datos reales de las tablas Gold: % de reglas estables por período y tasa de fundados por empresa.
+- **Pendiente manual:** la diapositiva 18 reserva un espacio para la captura del dashboard o para la demo en vivo.
+
 ---
 
 ## Registro de cambios
@@ -420,3 +447,4 @@ En lenguaje de negocio:
 | 2026-12-11 | Modelado FP-Growth ponderado y evaluación (`04_gold_modelado`) |
 | 2026-12-11 | Tablas de dashboard (`05_gold_dashboard`) y AI/BI Dashboard publicado |
 | 2026-12-11 | Dashboard revisado visualmente: orden de barras por valor y grafo limitado a 10 ítems |
+| 2026-12-11 | Informe final (capítulos 2 a 4) y presentación final |
