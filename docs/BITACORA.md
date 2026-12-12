@@ -311,7 +311,7 @@ Decisiones de diseño:
 - **Paleta Okabe-Ito**, apta para daltonismo.
 - **Colores fijos por sentido**, iguales en todos los gráficos: Fundado en bermellón, Parcialmente fundado en naranja, Infundado en azul.
 - **Escalas de color de claro a intenso** para los mapas de calor.
-- **Orden fijo de categorías:** las barras de empresa y materia usan un orden explícito (de mayor a menor valor sobre el total), porque AI/BI no aplica el orden por valor en barras horizontales.
+- **Orden fijo de categorías:** las barras de empresa y materia usan un orden explícito, de mayor a menor valor sobre el total. AI/BI ignora el orden personalizado en el eje Y de las barras horizontales (verificado en las capturas), por eso ambos gráficos son barras verticales con el orden fijado en el eje X.
 - **Grafo limitado a los 10 ítems con más reclamos por período:** con todos los ítems, las etiquetas del Sankey se superponían.
 - **Filtros de período por página:** la página de reglas no se ve afectada por los filtros globales de año, porque las reglas ya están calculadas por período.
 
@@ -460,3 +460,4 @@ En lenguaje de negocio:
 | 2026-12-11 | Informe final (capítulos 2 a 4) y presentación final |
 | 2026-12-12 | Informe y presentación alineados con el parcial corregido por el profesor |
 | 2026-12-12 | Capturas del dashboard en el informe (Figuras 13 a 15) y en la presentación (diapositivas 18 a 20) |
+| 2026-12-12 | Barras de empresa y materia pasadas a verticales para respetar el orden por valor |

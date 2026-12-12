@@ -22,8 +22,8 @@ PCT = {"type": "number-percent", "decimalPlaces": {"type": "max", "places": 1}}
 COMPACT = {"type": "number", "abbreviation": "compact", "decimalPlaces": {"type": "max", "places": 1}}
 
 
-# Value-sorted category orders (full dataset). AI/BI ignores sort-by-value on horizontal bars,
-# so the order is pinned explicitly.
+# Value-sorted category orders (full dataset). AI/BI ignores custom sort on the y axis of horizontal bars,
+# so these charts are vertical bars with the order pinned on the x axis.
 EMPRESA_ORDER = ["TELEFÓNICA MULTIMEDIA", "OTRAS OPERADORAS", "WOW TEL", "WIN TELECOM", "DIRECTV",
                  "INTEGRATEL", "ENTEL", "VIETTEL", "AMÉRICA MÓVIL"]
 MATERIA_ORDER = ["Facturación y cobro", "Calidad e idoneidad en la prestación del servicio",
@@ -189,18 +189,18 @@ page_resumen = [
            {"version": 3, "widgetType": "bar",
             "frame": frame("Tasa de fundados por empresa", "Proporción de reclamos resueltos a favor del usuario"),
             "encodings": {
-                "x": {"fieldName": M_TASA[0], "scale": {"type": "quantitative"}, "displayName": "Tasa de fundados",
-                      "format": PCT},
-                "y": {"fieldName": "empresa", "scale": {"type": "categorical", "sort": {"by": "custom-order", "orderedValues": EMPRESA_ORDER}},
-                      "axis": {"hideTitle": True}}}},
+                "x": {"fieldName": "empresa", "scale": {"type": "categorical", "sort": {"by": "custom-order", "orderedValues": EMPRESA_ORDER}},
+                      "axis": {"hideTitle": True}},
+                "y": {"fieldName": M_TASA[0], "scale": {"type": "quantitative"}, "displayName": "Tasa de fundados",
+                      "format": PCT}}},
            8, 5, 4, 6),
     widget("reclamos-materia", "ds_reclamos", [("materia", "`materia`"), M_RECLAMOS],
            {"version": 3, "widgetType": "bar", "frame": frame("Reclamos por materia reclamable"),
             "encodings": {
-                "x": {"fieldName": M_RECLAMOS[0], "scale": {"type": "quantitative"}, "displayName": "Reclamos",
-                      "format": COMPACT},
-                "y": {"fieldName": "materia", "scale": {"type": "categorical", "sort": {"by": "custom-order", "orderedValues": MATERIA_ORDER}},
-                      "axis": {"hideTitle": True}}}},
+                "x": {"fieldName": "materia", "scale": {"type": "categorical", "sort": {"by": "custom-order", "orderedValues": MATERIA_ORDER}},
+                      "axis": {"hideTitle": True}},
+                "y": {"fieldName": M_RECLAMOS[0], "scale": {"type": "quantitative"}, "displayName": "Reclamos",
+                      "format": COMPACT}}},
            0, 11, 6, 6),
     widget("tasa-anio", "ds_reclamos", [("anio", "`anio`"), M_TASA],
            {"version": 3, "widgetType": "bar",

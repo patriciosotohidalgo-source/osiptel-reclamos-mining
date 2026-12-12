@@ -426,20 +426,6 @@
        },
        "encodings": {
         "x": {
-         "fieldName": "measure(Tasa de fundados)",
-         "scale": {
-          "type": "quantitative"
-         },
-         "displayName": "Tasa de fundados",
-         "format": {
-          "type": "number-percent",
-          "decimalPlaces": {
-           "type": "max",
-           "places": 1
-          }
-         }
-        },
-        "y": {
          "fieldName": "empresa",
          "scale": {
           "type": "categorical",
@@ -460,6 +446,20 @@
          },
          "axis": {
           "hideTitle": true
+         }
+        },
+        "y": {
+         "fieldName": "measure(Tasa de fundados)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Tasa de fundados",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
          }
         }
        }
@@ -503,21 +503,6 @@
        },
        "encodings": {
         "x": {
-         "fieldName": "measure(Reclamos resueltos)",
-         "scale": {
-          "type": "quantitative"
-         },
-         "displayName": "Reclamos",
-         "format": {
-          "type": "number",
-          "abbreviation": "compact",
-          "decimalPlaces": {
-           "type": "max",
-           "places": 1
-          }
-         }
-        },
-        "y": {
          "fieldName": "materia",
          "scale": {
           "type": "categorical",
@@ -543,6 +528,21 @@
          },
          "axis": {
           "hideTitle": true
+         }
+        },
+        "y": {
+         "fieldName": "measure(Reclamos resueltos)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Reclamos",
+         "format": {
+          "type": "number",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
          }
         }
        }
