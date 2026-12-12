@@ -22,6 +22,18 @@ PCT = {"type": "number-percent", "decimalPlaces": {"type": "max", "places": 1}}
 COMPACT = {"type": "number", "abbreviation": "compact", "decimalPlaces": {"type": "max", "places": 1}}
 
 
+# Value-sorted category orders (full dataset). AI/BI ignores sort-by-value on horizontal bars,
+# so the order is pinned explicitly.
+EMPRESA_ORDER = ["TELEFÓNICA MULTIMEDIA", "OTRAS OPERADORAS", "WOW TEL", "WIN TELECOM", "DIRECTV",
+                 "INTEGRATEL", "ENTEL", "VIETTEL", "AMÉRICA MÓVIL"]
+MATERIA_ORDER = ["Facturación y cobro", "Calidad e idoneidad en la prestación del servicio",
+                 "Incumplimiento de condiciones contractuales, ofertas y promociones", "Otras materias reclamables",
+                 "Contratación no solicitada", "Otros", "Falta de ejecución de baja o suspensión del servicio",
+                 "Múltiples materias", "Instalación, activación o traslado del servicio", "Migración",
+                 "Falta de servicio", "Portabilidad", "Recargas", "No es materia de reclamo"]
+TOP_FLOW_ITEMS = 10
+
+
 def lines(sql):
     return [line + "\n" for line in sql.strip().splitlines()]
 
@@ -82,10 +94,17 @@ WHERE t.rk <= 12 AND a.lift IS NOT NULL
     },
     {
         "name": "ds_flujo",
-        "displayName": "Flujo ítem → sentido",
-        "queryLines": lines("""
-SELECT periodo, atributo, item, consecuente, reclamos
-FROM gold_dash_flujo
+        "displayName": "Flujo ítem → sentido (top ítems)",
+        "queryLines": lines(f"""
+WITH ranked AS (
+  SELECT periodo, item, DENSE_RANK() OVER (PARTITION BY periodo ORDER BY SUM(reclamos) DESC) AS rk
+  FROM gold_dash_flujo
+  GROUP BY periodo, item
+)
+SELECT f.periodo, f.atributo, f.item, f.consecuente, f.reclamos
+FROM gold_dash_flujo f
+JOIN ranked r ON f.periodo = r.periodo AND f.item = r.item
+WHERE r.rk <= {TOP_FLOW_ITEMS}
 """),
     },
 ]
@@ -172,7 +191,7 @@ page_resumen = [
             "encodings": {
                 "x": {"fieldName": M_TASA[0], "scale": {"type": "quantitative"}, "displayName": "Tasa de fundados",
                       "format": PCT},
-                "y": {"fieldName": "empresa", "scale": {"type": "categorical", "sort": {"by": "value"}},
+                "y": {"fieldName": "empresa", "scale": {"type": "categorical", "sort": {"by": "custom-order", "orderedValues": EMPRESA_ORDER}},
                       "axis": {"hideTitle": True}}}},
            8, 5, 4, 6),
     widget("reclamos-materia", "ds_reclamos", [("materia", "`materia`"), M_RECLAMOS],
@@ -180,7 +199,7 @@ page_resumen = [
             "encodings": {
                 "x": {"fieldName": M_RECLAMOS[0], "scale": {"type": "quantitative"}, "displayName": "Reclamos",
                       "format": COMPACT},
-                "y": {"fieldName": "materia", "scale": {"type": "categorical", "sort": {"by": "value"}},
+                "y": {"fieldName": "materia", "scale": {"type": "categorical", "sort": {"by": "custom-order", "orderedValues": MATERIA_ORDER}},
                       "axis": {"hideTitle": True}}}},
            0, 11, 6, 6),
     widget("tasa-anio", "ds_reclamos", [("anio", "`anio`"), M_TASA],
@@ -219,15 +238,15 @@ page_reglas = [
                           "scale": {"type": "quantitative",
                                     "colorRamp": {"mode": "custom-sequential",
                                                   "colors": {"start": "#56B4E9", "end": "#D55E00"}}}}}},
-           0, 4, 7, 7, disaggregated=True),
+           0, 4, 7, 9, disaggregated=True),
     widget("grafo-flujo", "ds_flujo", [("item", "`item`"), ("consecuente", "`consecuente`"), ("sum(reclamos)", "SUM(`reclamos`)")],
            {"version": 1, "widgetType": "sankey",
             "frame": frame("Grafo de asociaciones: ítem → sentido",
-                           "Ancho = reclamos que comparten el ítem y el sentido (ítems presentes en las reglas)"),
+                           f"Los {TOP_FLOW_ITEMS} ítems de las reglas con más reclamos; ancho = reclamos que comparten ítem y sentido"),
             "encodings": {"value": {"fieldName": "sum(reclamos)", "displayName": "Reclamos"},
                           "stages": [{"fieldName": "item", "displayName": "Ítem del antecedente"},
                                      {"fieldName": "consecuente", "displayName": "Sentido"}]}},
-           7, 4, 5, 7),
+           7, 4, 5, 9),
     widget("tabla-reglas", "ds_reglas",
            [(c, f"`{c}`") for c in ["regla_id", "antecedente", "consecuente", "soporte", "confianza", "lift",
                                     "reclamos", "estabilidad", "anios_estables", "incluye_lima"]],
@@ -247,7 +266,7 @@ page_reglas = [
                 {"fieldName": "anios_estables", "displayName": "Años estables (2023-25)"},
                 {"fieldName": "incluye_lima", "displayName": "Incluye Lima"},
             ]}},
-           0, 11, 12, 8, disaggregated=True),
+           0, 13, 12, 8, disaggregated=True),
 ]
 
 # ---------- page 3: prioritisation and stability ----------

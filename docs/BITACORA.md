@@ -310,6 +310,8 @@ Decisiones de diseño:
 - **Paleta Okabe-Ito**, apta para daltonismo.
 - **Colores fijos por sentido**, iguales en todos los gráficos: Fundado en bermellón, Parcialmente fundado en naranja, Infundado en azul.
 - **Escalas de color de claro a intenso** para los mapas de calor.
+- **Orden fijo de categorías:** las barras de empresa y materia usan un orden explícito (de mayor a menor valor sobre el total), porque AI/BI no aplica el orden por valor en barras horizontales.
+- **Grafo limitado a los 10 ítems con más reclamos por período:** con todos los ítems, las etiquetas del Sankey se superponían.
 - **Filtros de período por página:** la página de reglas no se ve afectada por los filtros globales de año, porque las reglas ya están calculadas por período.
 
 #### Paso 7 · Despliegue y publicación (Databricks CLI)
@@ -417,3 +419,4 @@ En lenguaje de negocio:
 | 2026-12-11 | Base transaccional ponderada (`03_gold_transacciones`) |
 | 2026-12-11 | Modelado FP-Growth ponderado y evaluación (`04_gold_modelado`) |
 | 2026-12-11 | Tablas de dashboard (`05_gold_dashboard`) y AI/BI Dashboard publicado |
+| 2026-12-11 | Dashboard revisado visualmente: orden de barras por valor y grafo limitado a 10 ítems |

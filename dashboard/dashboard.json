@@ -61,10 +61,17 @@
   },
   {
    "name": "ds_flujo",
-   "displayName": "Flujo ítem → sentido",
+   "displayName": "Flujo ítem → sentido (top ítems)",
    "queryLines": [
-    "SELECT periodo, atributo, item, consecuente, reclamos\n",
-    "FROM gold_dash_flujo\n"
+    "WITH ranked AS (\n",
+    "  SELECT periodo, item, DENSE_RANK() OVER (PARTITION BY periodo ORDER BY SUM(reclamos) DESC) AS rk\n",
+    "  FROM gold_dash_flujo\n",
+    "  GROUP BY periodo, item\n",
+    ")\n",
+    "SELECT f.periodo, f.atributo, f.item, f.consecuente, f.reclamos\n",
+    "FROM gold_dash_flujo f\n",
+    "JOIN ranked r ON f.periodo = r.periodo AND f.item = r.item\n",
+    "WHERE r.rk <= 10\n"
    ]
   }
  ],
@@ -437,7 +444,18 @@
          "scale": {
           "type": "categorical",
           "sort": {
-           "by": "value"
+           "by": "custom-order",
+           "orderedValues": [
+            "TELEFÓNICA MULTIMEDIA",
+            "OTRAS OPERADORAS",
+            "WOW TEL",
+            "WIN TELECOM",
+            "DIRECTV",
+            "INTEGRATEL",
+            "ENTEL",
+            "VIETTEL",
+            "AMÉRICA MÓVIL"
+           ]
           }
          },
          "axis": {
@@ -504,7 +522,23 @@
          "scale": {
           "type": "categorical",
           "sort": {
-           "by": "value"
+           "by": "custom-order",
+           "orderedValues": [
+            "Facturación y cobro",
+            "Calidad e idoneidad en la prestación del servicio",
+            "Incumplimiento de condiciones contractuales, ofertas y promociones",
+            "Otras materias reclamables",
+            "Contratación no solicitada",
+            "Otros",
+            "Falta de ejecución de baja o suspensión del servicio",
+            "Múltiples materias",
+            "Instalación, activación o traslado del servicio",
+            "Migración",
+            "Falta de servicio",
+            "Portabilidad",
+            "Recargas",
+            "No es materia de reclamo"
+           ]
           }
          },
          "axis": {
@@ -878,7 +912,7 @@
       "x": 0,
       "y": 4,
       "width": 7,
-      "height": 7
+      "height": 9
      }
     },
     {
@@ -914,7 +948,7 @@
         "showTitle": true,
         "title": "Grafo de asociaciones: ítem → sentido",
         "showDescription": true,
-        "description": "Ancho = reclamos que comparten el ítem y el sentido (ítems presentes en las reglas)"
+        "description": "Los 10 ítems de las reglas con más reclamos; ancho = reclamos que comparten ítem y sentido"
        },
        "encodings": {
         "value": {
@@ -938,7 +972,7 @@
       "x": 7,
       "y": 4,
       "width": 5,
-      "height": 7
+      "height": 9
      }
     },
     {
@@ -1096,7 +1130,7 @@
      },
      "position": {
       "x": 0,
-      "y": 11,
+      "y": 13,
       "width": 12,
       "height": 8
      }
