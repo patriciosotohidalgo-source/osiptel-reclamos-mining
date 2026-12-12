@@ -19,6 +19,7 @@ Todo el procesamiento se ejecuta en **Databricks Free Edition** (cómputo server
 ```
 notebooks/   Notebooks de Databricks en formato fuente (.py)
 eda/         Análisis exploratorio del informe parcial
+docs/        Bitácora técnica (decisiones y resultados)
 ```
 
 Los datos crudos (`Datasets-PUNKU-OSIPTEL/`) no se versionan: se cargan a un Volume de Unity Catalog.
